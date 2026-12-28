@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Story &amp; Art</title>
+<meta name="description" content="A private shelf for the anime and manga you love. Everything stays on your own device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#1b1d22,#eceef2);--mute:light-dark(#5d626c,#a3a9b5);--line:light-dark(#dfe2e7,#343943);--edge:light-dark(#8a909b,#727987);--blue:light-dark(#1c5fbd,#9cc6ff);--tint:light-dark(#e4effd,#1c3354);--dash:light-dark(#8fb8ee,#47719f);--star:light-dark(#a85b00,#ffc05c);--err:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:32px 20px 64px}
+h1{font-size:36px;line-height:1.1;margin:0 0 6px}h2{font-size:22px;margin:0}
+p{margin:0}.mute{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}
+.main{background:light-dark(#1c5fbd,#9cc6ff);color:light-dark(#fff,#10203a);border-color:transparent;font-weight:500}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}.tools input{flex:1 1 200px}.tools #svc{flex:0 1 190px}.tools select{flex:0 1 190px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row .gap{flex:1}
+.note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--tint);border-radius:10px;padding:10px 14px;margin-top:18px}
+.seg{display:flex}.seg button:first-child{border-radius:8px 0 0 8px}.seg button+button{margin-left:-1px;border-radius:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg [aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:500}
+#msg{min-height:22px}
+.vkey{display:flex;flex-wrap:wrap;gap:6px 36px;align-items:end;margin-top:14px}.vkey fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 18px}.vkey legend{padding:0;font-size:14px;font-weight:500;color:var(--mute)}.vkey label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.vkey input{width:20px;height:20px;min-height:0;flex:none;margin:0}.vkey .chip{pointer-events:none;margin:0;min-height:0;padding:3px 10px;border-radius:8px;border:1px solid var(--edge)}.vkey .chip.next{border:1px dashed var(--blue)}.vkey .chip.now{border-style:solid}.vkey button:disabled{opacity:.45;cursor:default}.vkey p{min-height:44px;display:flex;align-items:center;gap:10px}#msg.bad{color:var(--err)}
+</style>
+<header><div><h1 id="name">My anime and manga shelf</h1><p class="mute" id="count"></p></div><div class="row"><button type="button" id="oAi">Ask an AI</button><button type="button" id="oBk">Back up</button><button type="button" id="oSet">Customize</button><button class="main" id="add">Add a title</button></div></header>
+<p id="sample" class="note" hidden>You're looking at a sample with made-up titles. <button type="button" id="own">Start my own shelf</button></p>
+<div class="tools">
+<input id="find" type="search" placeholder="Find a title" aria-label="Find a title">
+<input id="svc" type="search" list="svcs" placeholder="Any service" aria-label="Filter by where to watch or read it" autocomplete="off">
+<select id="fmt" aria-label="Format"><option value="">Any format</option><option value="series">Series</option><option value="film">Films</option><option value="manga">Manga</option></select>
+<div class="seg"><button id="vChart" aria-pressed="true">Chart</button><button id="vList" aria-pressed="false">List</button><button id="vVenn" aria-pressed="false">Venn</button></div>
+</div>
+<div class="vkey" id="bar">
+<fieldset><legend>Where I am with it</legend><label><input type="checkbox" id="k-done" checked><span class="chip">Watched or read</span></label><label><input type="checkbox" id="k-now" checked><span class="chip next now">Watching or reading</span></label><label><input type="checkbox" id="k-next" checked><span class="chip next">Try next</span></label></fieldset>
+<fieldset><legend>Anime and manga</legend><label><input type="checkbox" id="k-both" checked>Anime with a manga <span id="bkey"></span></label><label><input type="checkbox" id="k-anime" checked>Anime only <span class="mute" title="Manga connection isn't confirmed">(? = not confirmed)</span></label><label><input type="checkbox" id="k-manga" checked>Manga</label></fieldset>
+<p class="mute"><span id="shown" aria-live="polite"></span> <button type="button" id="all" disabled>Show everything</button></p>
+</div>
+<div class="row"><p class="mute" id="msg" aria-live="polite"></p><button type="button" id="undo" hidden>Undo</button></div>
+<style>
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:12px 12px 8px 0;border-bottom:1px solid var(--line)}
+thead th{font-size:14px;font-weight:500;color:var(--mute)}
+#chart{table-layout:fixed}#chart th:first-child{width:27%}#chart thead th:nth-child(2){width:33%}
+tbody th{font-weight:700}tbody th small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.chip{min-height:36px;padding:4px 11px;margin:0 6px 8px 0;font-size:15px;text-align:left}
+.chip small{font-size:13px;margin-left:5px;opacity:.9}.chip b{color:var(--star);font-weight:500;margin-left:5px;white-space:nowrap}
+.q{display:inline-block;margin-left:6px;font-weight:700;cursor:help}
+.bk{width:15px;height:15px;margin-left:6px;vertical-align:-2px}
+.next{background:var(--tint);color:var(--blue);border:1px dashed var(--dash)}.now{border-style:solid;border-color:var(--blue)}
+#list thead button{border:0;padding:4px 0;font-weight:500;color:var(--mute)}
+#list td:first-child button{border:0;padding:0;min-height:32px;text-align:left;color:var(--blue);font-weight:500}
+#list td{overflow-wrap:anywhere}#list .st{color:var(--star);white-space:nowrap}
+@media(max-width:640px){
+#chart thead{display:none}#chart tr{display:block;border-bottom:1px solid var(--line);padding:12px 0 4px}#chart tbody th,#chart td{display:block;width:auto!important;border:0;padding:0 0 6px}
+#chart td:not(:empty)::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.chip{min-height:44px}}
+@media(max-width:900px){#list thead tr{display:flex;flex-wrap:wrap;gap:0 16px;border-bottom:1px solid var(--line)}#list thead th{border:0;padding:0}#list thead button{min-height:44px}
+#list tbody tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#list tbody td{display:block;border:0;padding:1px 0}#list td:empty{display:none}#list .st::before{content:attr(data-l) ' ';color:var(--ink)}}
+</style>
+<table id="chart"><thead><tr><th scope="col">What they share</th><th scope="col">You've watched or read</th><th scope="col">Try next</th></tr></thead><tbody></tbody></table>
+<table id="list" hidden><thead><tr id="heads"></tr></thead><tbody></tbody></table>
+<style>
+#venn section{padding:28px 0 24px;border-bottom:1px solid var(--line)}#venn section>p{margin-top:4px}
+#venn section>svg{display:block;width:100%;height:auto;margin:12px auto}
+.c0{fill:light-dark(#2f7de0,#5aa2ff);--k:light-dark(#1c5fbd,#9cc6ff)}.c1{fill:light-dark(#f08a24,#ffa64d);--k:light-dark(#9a4d00,#ffc58a)}.c2{fill:light-dark(#d6458b,#ff7ab4);--k:light-dark(#a82566,#ffabd0)}
+#venn circle{fill-opacity:.15;stroke:var(--k);stroke-width:1.5}
+#venn section>svg text{fill:var(--ink);font-size:13px;text-anchor:middle}#venn section>svg text.h{font-size:17px;font-weight:700;fill:var(--k)}#venn section>svg text.n{font-size:30px;font-weight:700}
+#venn g[data-id],#venn g[data-more]{cursor:pointer}#venn g rect{fill:var(--bg);stroke:var(--edge)}#venn g:hover rect{stroke:var(--ink)}
+.bkp{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}#venn g.nx .bkp{stroke:var(--blue)}#venn g.nx rect{fill:var(--tint);stroke:var(--blue);stroke-dasharray:4 3}#venn g.nw rect{stroke-dasharray:none;stroke-width:1.500}#venn section>svg g.nx text{fill:var(--blue)}
+#venn g[data-more] rect{fill:none;stroke:none}#venn section>svg g[data-more] text{font-weight:700;text-decoration:underline}
+#venn dl{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr);gap:8px 16px;margin:12px 0 0}#venn dt{font-size:14px;font-weight:500}#venn dd{margin:0}
+#venn summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);font-weight:500}
+@media(max-width:560px){#venn dl{grid-template-columns:minmax(0,1fr);gap:2px}#venn dd{margin-bottom:10px}}
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.tr label{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:400;font-size:15px}.tr input{width:20px;height:20px;min-height:0;flex:none}
+</style>
+<div id="venn" hidden></div>
+<p class="mute" id="key" style="margin-top:16px">Click any title for its summary, or to rate, review or move it. A solid blue outline means you're watching or reading it now. A small book means there's a manga; the word manga after it means that entry is the manga itself.</p>
+</main>
+<style>
+dialog{width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:22px}
+dialog::backdrop{background:#0008}
+form{display:grid;gap:14px;margin-top:14px}form label,fieldset{display:grid;gap:5px;font-size:14px;font-weight:500;border:0;padding:0;margin:0}
+form input,form textarea,form select{font-size:16px;font-weight:400;width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stars{display:flex;gap:6px;align-items:center}.stars button{font-size:22px;line-height:1;width:44px;padding:0;color:var(--mute)}.stars .on{color:var(--star);border-color:var(--star)}
+#ferr{color:var(--err);font-size:14px}#del{color:var(--err)}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2>
+<form id="f" novalidate>
+<label>Title<input id="title" autocomplete="off" aria-describedby="ferr"></label>
+<div class="two"><label>Status<select id="status"><option value="next">Try next</option><option value="now">Watching or reading now</option><option value="done">Watched or read</option></select></label>
+<label>Group (type to find or add)<input id="group" placeholder="Leave blank to decide later" list="groups" autocomplete="off" aria-describedby="ferr"></label></div><datalist id="groups"></datalist>
+<div class="two"><label>Weight<select id="weight"><option value="">Not set</option><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
+<fieldset><legend style="padding:0;margin-bottom:5px">Story stars</legend><div class="stars" id="stars-story"></div></fieldset>
+<fieldset><legend style="padding:0;margin-bottom:5px">Artwork stars</legend><div class="stars" id="stars-art"></div></fieldset></div>
+<label>Summary<textarea id="about" rows="2"></textarea></label>
+<fieldset><legend style="padding:0;margin-bottom:3px">Venn circles</legend><div class="tr" id="traits"></div></fieldset>
+<label>Your review<textarea id="review" rows="4" placeholder="What worked, what didn't, who you'd recommend it to"></textarea></label>
+<label>Format<select id="kind"><option value="">Series</option><option value="film">Film</option><option value="manga">Manga</option></select></label>
+<label>Manga<select id="manga"><option value="">Not confirmed</option><option value="source">Based on a manga</option><option value="also">Has a manga version (story began elsewhere)</option><option value="only">Manga only, no anime yet</option><option value="none">No manga</option></select></label>
+<div class="two"><label>Where to watch or read it<input id="service" list="svcs" autocomplete="off"></label><label>Date finished<input id="finished" type="date"></label></div><datalist id="svcs"></datalist>
+<p id="ferr" aria-live="polite"></p>
+<div class="row"><button class="main" id="save">Save</button><button type="button" id="cancel">Cancel</button><span class="gap"></span><button type="button" id="del">Remove</button></div>
+</form></dialog>
+<style>
+.stack{display:grid;gap:14px;margin-top:12px}.stack>label,.stack fieldset{display:grid;gap:5px;font-size:14px;font-weight:500;border:0;padding:0;margin:0}
+dialog textarea,.stack input:not([type=checkbox],[type=radio]),.stack select{font-size:16px;font-weight:400;width:100%}dialog h3{font-size:17px;margin:6px 0 0}
+.err{color:var(--err);font-size:14px}.err:empty{display:none}
+.ck{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:15px!important;padding:6px 0;cursor:pointer}.ck input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0}.ck small{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.er{display:flex;gap:6px;align-items:center;margin-bottom:6px}.er input{flex:1}.er button{flex:none;min-width:44px;padding:8px}
+@media(max-width:560px){.er{flex-wrap:wrap}.er:has([data-f=note]){margin-bottom:16px}.er [data-f=note]{order:3;flex:1 1 100%}}
+.dg{border:1px solid var(--line)!important;border-radius:10px;padding:12px!important;margin-bottom:10px!important}.dg select{margin-top:6px}
+#dSet,#dAi{width:min(680px,calc(100vw - 24px))}#prompt{font:13px/1.45 ui-monospace,Consolas,monospace!important}
+dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);font-weight:500}
+</style>
+<dialog id="dNew" aria-labelledby="hNew"><h2 id="hNew">Welcome to Story &amp; Art</h2><div class="stack">
+<p>A shelf for the anime and manga you love, with separate stars for story and artwork. It's saved in this browser, on this device. Nothing is sent anywhere.</p>
+<label>What should your shelf be called?<input id="nName" maxlength="60" value="My anime and manga shelf"></label>
+<label>Name a few favorites, one per line (optional)<textarea id="nFav" rows="5" placeholder="Type the titles you'd tell a friend about"></textarea></label>
+<p class="mute">You can sort them into groups later, or let an AI suggest where they go.</p>
+<div class="row"><button type="button" class="main" id="nGo">Start my shelf</button><button type="button" id="nSample">Look at a sample</button><button type="button" id="nRes">Restore a backup</button></div>
+<p class="err" id="nErr" aria-live="polite"></p></div></dialog>
+<dialog id="dBk" aria-labelledby="hBk"><h2 id="hBk">Back up your shelf</h2><div class="stack">
+<p>Your shelf lives in this browser. Clearing your browser data would erase it, so save a copy now and then. A backup also moves your shelf to another device.</p>
+<p class="mute" id="last"></p>
+<div class="row"><button type="button" class="main" id="bSave">Save a backup file</button><button type="button" id="bRes">Restore from a file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
+<p class="err" id="bErr" aria-live="polite"></p></div></dialog>
+<input type="file" id="file" accept=".json,application/json" aria-label="Choose a backup file" hidden>
+<dialog id="dAi" aria-labelledby="hAi"><h2 id="hAi">Ask an AI</h2><div class="stack">
+<p>Works with any AI chat. You copy a message to it, then paste its answer back. Nothing changes until you approve it.</p>
+<h3>1. Copy this to your AI</h3>
+<fieldset id="tasks"><legend style="padding:0">What would you like?</legend></fieldset>
+<label>Anything else it should know? (optional)<textarea id="aNote" rows="2" placeholder="For example: nothing too violent, and I only have Netflix"></textarea></label>
+<label class="ck"><input type="checkbox" id="aRev"><span>Include my reviews<small>Helps with suggestions. Whatever you copy is shared with the AI service you paste it into.</small></span></label>
+<div class="row"><button type="button" class="main" id="aCopy">Copy the message</button><span class="mute" id="aDone" aria-live="polite"></span></div>
+<details id="aSee"><summary>See exactly what gets copied</summary><textarea id="prompt" rows="10" readonly aria-label="Message for your AI"></textarea></details>
+<h3>2. Paste its answer here</h3>
+<textarea id="aIn" rows="5" aria-label="The AI's answer" aria-describedby="aErr"></textarea>
+<div class="row"><button type="button" id="aCheck">Check the answer</button></div>
+<p class="err" id="aErr" aria-live="polite"></p>
+<div id="aOut" hidden><h3>3. Choose what to keep</h3><p class="mute">An AI can be wrong, especially about where something streams and whether it has a manga. It can never change your stars or reviews.</p><div id="aList"></div></div>
+<div class="row"><button type="button" class="main" id="aApply" hidden></button><span class="gap"></span><button type="button" data-close>Close</button></div></div></dialog>
+<dialog id="dSet" aria-labelledby="hSet"><h2 id="hSet">Customize your shelf</h2><div class="stack">
+<label>Shelf name<input id="sName" maxlength="60"></label>
+<fieldset><legend style="padding:0">Groups, in the order they appear</legend><div id="sG"></div><div><button type="button" data-ed="g+">Add a group</button></div></fieldset>
+<fieldset><legend style="padding:0">Circles you can tick for each title</legend><div id="sC"></div><div><button type="button" data-ed="c+">Add a circle</button></div></fieldset>
+<fieldset><legend style="padding:0">Venn diagrams, three circles each</legend><div id="sD"></div><div><button type="button" data-ed="d+">Add a diagram</button></div></fieldset>
+<p class="mute">"Heavy themes" is filled in for you from each title's weight.</p>
+<p class="err" id="sErr" aria-live="polite"></p>
+<div class="row"><button type="button" class="main" id="sSave">Save changes</button><button type="button" data-close>Cancel</button><span class="gap"></span><button type="button" id="sWipe" style="color:var(--err)">Erase this shelf</button></div></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let S,shows=[],groups=[],TR={},VN=[],view='chart',sort=['title',1],cur=null,rate={story:0,art:0},arm=0,prev=null,mem=false;
+const KEY='story-and-art',NG='Not grouped yet';
+const clip=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',one=(v,a)=>a.includes(v)?v:'';
+const nid=s=>'x-'+slug(s).slice(0,30)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const starter=()=>({app:KEY,version:1,name:'My anime and manga shelf',backedUp:'',sample:false,
+  groups:[['comedy','Pure comedy','Here for the laughs'],['family','Found family','Unlikely people become a home'],['romance','Romance','Crushes, promises, mix-ups'],['adventure','Adventure and action','Big worlds, big fights'],['quiet','Quiet and thoughtful','Gentle or bittersweet'],['mystery','Mystery and suspense','Secrets and clever rivals']].map(([id,name,note])=>({id,name,note})),
+  circles:[['funny','Makes me laugh'],['moving','Tugs at the heart'],['fights','Big fights'],['magic','Magic or spirits'],['outsider','A lonely outsider'],['family','Found family'],['art','Stunning artwork'],['puzzle','Mystery or mind games']].map(([id,name])=>({id,name})),
+  diagrams:[{title:'What carries the story',circles:['funny','moving','fights']},{title:'Who it is about',circles:['magic','outsider','family']},{title:'What makes it grip',circles:['art','heavy','puzzle']}],
+  titles:[]});
+// Reads any backup or saved shelf and keeps only what the app understands.
+function clean(d){
+  if(!d||typeof d!=='object'||d.app!==KEY||!Array.isArray(d.titles))throw Error('That file isn\'t a Story & Art backup.');
+  if(+d.version>1)throw Error('That backup came from a newer version of Story & Art. Download the latest version first.');
+  const id=v=>typeof v==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(v)?v:'',arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+  const uniq=a=>{const seen=new Set();return a.filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id))},st=v=>Math.min(5,Math.max(0,Math.round(+v||0)));
+  const o={app:KEY,version:1,name:clip(d.name,60)||'My anime and manga shelf',backedUp:clip(d.backedUp,30),sample:d.sample===true};
+  o.groups=uniq(arr(d.groups).map(g=>({id:id(g.id),name:clip(g.name,60),note:clip(g.note,100)})).filter(g=>g.name));
+  o.circles=uniq(arr(d.circles).map(c=>({id:id(c.id),name:clip(c.name,28)})).filter(c=>c.name&&c.id!=='heavy'));
+  const known=new Set([...o.circles.map(c=>c.id),'heavy']);
+  o.diagrams=arr(d.diagrams).map(v=>({title:clip(v.title,60)||'Untitled',circles:[...new Set(Array.isArray(v.circles)?v.circles:[])].filter(c=>known.has(c))})).filter(v=>v.circles.length===3).slice(0,8);
+  o.titles=uniq(arr(d.titles).map(s=>({id:id(s.id)||nid(clip(s.title,200)||'x'),title:clip(s.title,200),short:clip(s.short,40),status:one(s.status,['next','now','done'])||'next',group:o.groups.some(g=>g.id===s.group)?s.group:'',kind:one(s.kind,['film','manga']),manga:one(s.manga,['source','also','only','none']),weight:[1,2,3].includes(+s.weight)?+s.weight:0,ratingStory:st(s.ratingStory),ratingArt:st(s.ratingArt),about:clip(s.about,2000),review:clip(s.review,10000),service:clip(s.service,100),finished:/^\d{4}-\d\d-\d\d$/.test(s.finished)?s.finished:'',traits:[...new Set(Array.isArray(s.traits)?s.traits:[])].filter(c=>known.has(c)&&c!=='heavy')})).filter(s=>s.title));
+  return o}
+function use(s){S=s;shows=S.titles;groups=S.groups;TR=Object.fromEntries(S.circles.map(c=>[c.id,c.name]));VN=S.diagrams.map(d=>[d.title,d.circles]);document.title=S.name;$('name').textContent=S.name;$('sample').hidden=!S.sample}
+function store(s){if(mem)return true;try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
+// Every change goes through here: copy, change, save, then show.
+function commit(change,msg,undoable){
+  const before=S,next=structuredClone(S);change(next);
+  if(!store(next)){say('That didn\'t save. This browser is blocking storage or it\'s full.',1);return false}
+  use(next);say(msg||'');prev=undoable?before:null;$('undo').hidden=!undoable;draw();return true}
+
+const F=['title','status','group','weight','kind','manga','about','review','service','finished'],WT=['','Light','Medium','Heavy'];
+const MG={source:'Based on a manga',also:'Has a manga version',only:'Manga only, no anime yet',none:'No manga'};
+const unk=s=>!s.manga,UQ="Manga connection isn't confirmed";
+const isM=s=>s.kind==='manga'||s.manga==='only',KD=s=>isM(s)?'Manga':s.kind==='film'?'Film':'Series';
+const has=s=>['source','also','only'].includes(s.manga);
+const BOOK='<svg class="bk" viewBox="0 0 16 16" role="img" aria-label="Also a manga"><path d="M8 4C6.500 2.800 4 2.500 1.500 2.800v9.700C4 12.200 6.500 12.500 8 13.700c1.500-1.200 4-1.500 6.500-1.200V2.800C12 2.500 9.500 2.800 8 4zM8 4v9.700" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round"/></svg>';
+const ST={next:'Try next',now:'Watching now',done:'Watched'},SM={next:'To read',now:'Reading now',done:'Read'},st=s=>(isM(s)?SM:ST)[s.status]||'';
+const mg=s=>s.kind==='manga'&&has(s)&&s.manga!=='only'?"This is the manga; there's an anime too":MG[s.manga]||'Not confirmed';
+const tname=t=>TR[t]||'Heavy themes',hasT=(s,t)=>t==='heavy'?+s.weight===3:(s.traits||[]).includes(t);
+const RG=[7,3,5,6,1,2,4];let vw=0;
+const KS=['done','now','next','both','anime','manga'],tick=k=>$('k-'+k).checked,cat=s=>isM(s)?'manga':has(s)?'both':'anime';
+const BP='M8 4C6.5 2.8 4 2.5 1.5 2.8v9.7C4 12.2 6.5 12.5 8 13.7c1.5-1.2 4-1.5 6.5-1.2V2.8C12 2.5 9.5 2.8 8 4zM8 4v9.7';
+const cols=[['title','Title'],['status','Status'],['story','Story'],['art','Artwork'],['weight','Weight'],['group','Group'],['kind','Format'],['manga','Manga'],['service','Where'],['finished','Finished'],['about','Summary'],['review','Your review']];
+const rs=s=>+(s.ratingStory??s.rating)||0,ra=s=>+s.ratingArt||0;
+const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
+const say=(t,bad)=>{$('undo').hidden=true;$('msg').textContent=t;$('msg').className='mute'+(bad?' bad':'')};
+const gname=id=>groups.find(g=>g.id===id)?.name||NG;
+const showMore=t=>{const d=t.closest('section').querySelector('details');d.open=true;d.scrollIntoView({block:'start'});d.firstElementChild.focus()};
+const picked=()=>Object.keys(TR).filter(k=>$('t-'+k)?.checked);
+const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'x';
+const chip=s=>{
+  const extra=s.status==='done'?[['Story',rs(s)],['Art',ra(s)]].filter(x=>x[1]).map(([n,v])=>`<b aria-label="${n}: ${v} of 5 stars">${n} ★${v}</b>`).join(''):(s.service?`<small>${esc(s.service)}</small>`:'');
+  return `<button class="chip ${s.status==='done'?'':'next'} ${s.status==='now'?'now':''}" data-id="${esc(s.id)}"${unk(s)?` title="${esc(UQ)}"`:''}>${esc(s.title)}${has(s)?BOOK:unk(s)?`<span class="q" role="img" aria-label="${esc(UQ)}">?</span>`:''}${s.kind==='film'?'<small>film</small>':''}${isM(s)?`<small>${s.manga==='only'?'manga only':'manga'}</small>`:''}${extra}</button>`};
+function draw(){
+  const foc=document.activeElement?.dataset?.id,q=$('find').value.trim().toLowerCase(),sv=$('svc').value.trim().toLowerCase();
+  const names=[...new Set(shows.map(s=>s.service).filter(Boolean))].sort();
+  $('svcs').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('groups').innerHTML=groups.map(g=>`<option value="${esc(g.name)}">`).join('');
+  const hit=shows.filter(s=>tick(s.status)&&tick(cat(s))&&(!q||(s.title+' '+(s.about||'')+' '+(s.review||'')+' '+gname(s.group)).toLowerCase().includes(q))&&(!sv||(s.service||'').toLowerCase().includes(sv))&&(!$('fmt').value||({film:s.kind==='film',series:KD(s)==='Series',manga:isM(s)})[$('fmt').value]));
+  $('shown').textContent=hit.length===shows.length?`Showing all ${shows.length}`:`Showing ${hit.length} of ${shows.length}`;$('all').disabled=hit.length===shows.length;
+  const by=k=>shows.filter(s=>s.status===k&&!isM(s)).length,mr=shows.filter(s=>isM(s)&&s.status==='done').length,mn=shows.filter(s=>isM(s)&&s.status==='now').length,mo=shows.filter(s=>isM(s)&&s.status==='next').length;
+  $('count').textContent=`${by('done')} watched, ${by('now')?by('now')+' watching now, ':''}${by('next')} to try${mr||mn||mo?`. Manga: ${mr} read, ${mn?mn+' reading now, ':''}${mo} to try`:''}`;
+  const known=new Set(groups.map(g=>g.id)),rows=[...groups];
+  if(shows.some(s=>!known.has(s.group)))rows.push({id:null,name:NG,note:''});
+  $('chart').tBodies[0].innerHTML=rows.map(g=>{
+    const m=hit.filter(s=>g.id?s.group===g.id:!known.has(s.group)).sort((a,b)=>(a.order??999)-(b.order??999)||a.title.localeCompare(b.title));
+    return m.length?`<tr><th scope="row">${esc(g.name)}<small>${esc(g.note)}</small></th><td data-l="You've watched or read">${m.filter(s=>s.status==='done').map(chip).join('')}</td><td data-l="Try next">${m.filter(s=>s.status!=='done').map(chip).join('')}</td></tr>`:''}).join('');
+  const [k,d]=sort,val=s=>k==='group'?gname(s.group):k==='status'?st(s):k==='manga'?mg(s):k==='kind'?KD(s):k==='story'?rs(s):k==='art'?ra(s):s[k]||'';
+  const l=[...hit].sort((a,b)=>{const x=val(a),y=val(b);if(!x!==!y)return x?-1:1;return (k==='story'||k==='art'||k==='weight'?x-y:String(x).localeCompare(String(y)))*d||a.title.localeCompare(b.title)});
+  $('heads').innerHTML=cols.map(([c,n])=>`<th scope="col" aria-sort="${c===k?(d>0?'ascending':'descending'):'none'}"><button data-s="${c}">${n}${c===k?(d>0?' ↑':' ↓'):''}</button></th>`).join('');
+  $('list').tBodies[0].innerHTML=l.map(s=>`<tr><td><button data-id="${esc(s.id)}">${esc(s.title)}</button></td><td>${st(s)}</td><td class="st" data-l="Story"${rs(s)?` aria-label="Story: ${rs(s)} of 5 stars"`:""}>${stars(rs(s))}</td><td class="st" data-l="Artwork"${ra(s)?` aria-label="Artwork: ${ra(s)} of 5 stars"`:""}>${stars(ra(s))}</td><td>${WT[s.weight]||''}</td><td>${esc(gname(s.group))}</td><td>${KD(s)}</td><td>${mg(s)}</td><td>${esc(s.service)}</td><td>${esc(s.finished)}</td><td>${esc(s.about)}</td><td>${esc(s.review)}</td></tr>`).join('');
+  $('venn').hidden=view!=='venn';if(view==='venn')venn(hit);$('vVenn').setAttribute('aria-pressed',view==='venn');
+  $('chart').hidden=view!=='chart';$('list').hidden=view!=='list';$('key').hidden=view!=='chart';
+  $('vChart').setAttribute('aria-pressed',view==='chart');$('vList').setAttribute('aria-pressed',view==='list');
+  if(!shows.length)say('Nothing here yet. Add your first title, or ask an AI for ideas.');else if(!hit.length)say('Nothing matches. Tick more boxes, or press Show everything.');else if(/^(Nothing|Loading)/.test($('msg').textContent))say('');
+  if(foc&&!$('dlg').open)document.querySelector(`#${view} [data-id="${CSS.escape(foc)}"]`)?.focus();
+}
+const cv=document.createElement('canvas').getContext('2d'),tw=t=>{cv.font='13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';return cv.measureText(t).width};
+function pack(items,C,r,c,H){
+  const ch=23,m=4,W=C[1][0]+r+4,inR=(x,y)=>C.every(([a,b],i)=>{const d=Math.hypot(x-a,y-b);return c>>i&1?d<r-m:d>r+m});
+  const rows=[];let sx=0,sy=0,n=0;
+  for(let y=C[0][1]-r+18;y<H;y+=6.500){let best=null,st=null;
+    for(let x=0;x<=W;x+=4){const ok=inR(x,y-ch/2)&&inR(x,y+ch/2)&&inR(x,y);if(ok){st??=x;sx+=x;sy+=y;n++;if(!best||x-st>best[1]-best[0])best=[st,x]}else st=null}
+    rows.push(best&&{y,a:best[0],w:best[1]-best[0]})}
+  if(!n)return [];const my=sy/n;
+  const lay=(win,its)=>{const out=[];let k=0;for(const w of win){let line=[],u=0;while(k<its.length&&u+its[k].w<=w.w){line.push(its[k]);u+=its[k].w+6;k++}
+      let x=w.a+(w.w-(u-6))/2;for(const t of line){out.push({...t,x,y:w.y});x+=t.w+6}}return k<its.length?null:out};
+  const windows=k=>{const o=[];for(let i=0;i+(k-1)*4<rows.length;i++){const w=Array.from({length:k},(_,q)=>rows[i+q*4]);if(w.every(Boolean))o.push(w)}
+    return o.sort((p,q)=>Math.abs((p[0].y+p[k-1].y)/2-my)-Math.abs((q[0].y+q[k-1].y)/2-my))};
+  const fit=its=>{for(let k=1;k<40;k++){const ws=windows(k);if(!ws.length)break;for(const w of ws){const o=lay(w,its);if(o)return o}}return null};
+  const full=fit(items);if(full)return full;
+  for(let q=items.length-1;q>=0;q--){const l=`+ ${items.length-q} more`,o=fit([...items.slice(0,q),{more:1,label:l,w:tw(l)+22}]);if(o)return o}
+  return [];
+}
+function venn(hit){
+  const cw=$('venn').clientWidth||$('chart').parentNode.clientWidth-40;vw=cw;
+  const narrow=cw<600,ord=(a,b)=>a.title.localeCompare(b.title);
+  const seen=hit.filter(s=>s.status!=='next').sort(ord),next=hit.filter(s=>s.status==='next').sort(ord),all=[...seen,...next],only=!tick('done')&&!tick('now'),tn=t=>esc(tname(t));
+  const opened=[...document.querySelectorAll('#venn details')].map(d=>d.open);
+  const nm=s=>s.short||s.title,line=a=>a.map(chip).join('')||'<span class="mute">None yet</span>';
+  const r=Math.min((cw-6)/2.9,360),d=r*.89,x0=(cw-2*r-d)/2+r,y0=r+34,C=[[x0,y0],[x0+d,y0],[x0+d/2,y0+d*.866]],H=C[2][1]+r+30;
+  $('venn').innerHTML=!VN.length?'<p style="padding:20px 0">No diagrams yet. Press Customize to add one.</p>':VN.map(([title,ts],vi)=>{
+    const code=s=>ts.reduce((c,t,i)=>c+(hasT(s,t)?1<<i:0),0),g=Array.from({length:8},()=>[]);
+    all.forEach(s=>g[code(s)].push(s));
+    const lab=c=>ts.filter((t,i)=>c>>i&1).map(tname).join(' + ');
+    const body=RG.map(c=>{const a=g[c];if(!a.length)return '';
+      if(narrow){const on=C.filter((_,i)=>c>>i&1),off=C.filter((_,i)=>!(c>>i&1)),gx=(C[0][0]+C[1][0]+C[2][0])/3,gy=(C[0][1]+C[1][1]+C[2][1])/3;
+        const ax=on.reduce((t,p)=>t+p[0],0)/on.length,ay=on.reduce((t,p)=>t+p[1],0)/on.length,k=on.length===1?1.75:on.length===2?2.9:1,x=gx+(ax-gx)*k,y=gy+(ay-gy)*k,w=only?a.length:a.filter(s=>s.status!=='next').length,n=a.length-w;
+        return `<text class="n" x="${x}" y="${y+4}">${w}</text>`+(n?`<text x="${x}" y="${y+22}">+${n}</text>`:'')}
+      return pack(a.map(s=>({s,label:nm(s),w:tw(nm(s))+16+(has(s)?19:unk(s)?13:0)})),C,r,c,H).map(p=>`<g ${p.more?`data-more="${vi}"`:`data-id="${esc(p.s.id)}" class="${p.s.status==='next'?'nx':p.s.status==='now'?'nx nw':''}"`} tabindex="0" role="button"${p.s?` aria-label="${esc(p.s.title)}${unk(p.s)?', '+esc(UQ):has(p.s)?', '+esc(mg(p.s)):''}"`:''}><rect x="${p.x}" y="${p.y-11.5}" width="${p.w}" height="23" rx="6"/><text x="${p.x+(p.w-(p.s?has(p.s)?19:unk(p.s)?13:0:0))/2}" y="${p.y+4.500}">${esc(p.label)}</text>${p.s&&has(p.s)?`<path class="bkp" d="${BP}" transform="translate(${p.x+p.w-23} ${p.y-7.500}) scale(.94)"><title>${esc(mg(p.s))}</title></path>`:p.s&&unk(p.s)?`<text x="${p.x+p.w-12}" y="${p.y+4.500}" style="font-weight:700">?</text><title>${esc(UQ)}</title>`:''}</g>`).join('')}).join('');
+    const mid=g[7],ai=ts.indexOf('art'),need=7^(1<<ai),fit=ai<0?[]:next.filter(s=>(code(s)&need)===need);
+    const list=`<dl>${RG.map(c=>g[c].length?`<dt>${esc(lab(c))}</dt><dd>${line(g[c])}</dd>`:'').join('')}</dl>`;
+    const hx=narrow?0:r*.28;
+    return `<section><h2>${esc(title)}</h2><p class="mute">${mid.length?`In the middle: ${mid.slice(0,6).map(s=>esc(nm(s))).join(', ')}${mid.length>6?`, and ${mid.length-6} more`:''}`:'Nothing showing sits in the middle'}${narrow&&!only&&next.length?'. Small numbers are suggestions.':''}</p>
+<svg viewBox="0 0 ${cw} ${H}" role="${narrow?'img':'group'}" aria-label="Venn diagram of ${ts.map(tn).join(', ')}">${C.map(([x,y],i)=>`<circle class="c${i}" cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+<text class="h c0" x="${C[0][0]-hx}" y="${narrow?16:22}"${narrow?' style="font-size:13px"':''}>${tn(ts[0])}</text><text class="h c1" x="${C[1][0]+hx+(narrow?r*.3:0)}" y="${narrow?30:22}"${narrow?' style="font-size:13px"':''}>${tn(ts[1])}</text><text class="h c2" x="${C[2][0]}" y="${H-7}"${narrow?' style="font-size:13px"':''}>${tn(ts[2])}</text>${body}</svg>
+${narrow?list:`<details${opened[vi]?' open':''}><summary>See this as a list</summary>${list}</details>`}
+<dl><dt>Outside all three</dt><dd>${line(g[0])}</dd>${ai<0||!next.length?'':`<dt>Would reach the middle if you like the artwork</dt><dd>${line(fit)}</dd>`}</dl></section>`}).join('');
+}
+const paint=()=>{for(const[k,l]of[['story','Story'],['art','Artwork']])$('stars-'+k).innerHTML=[1,2,3,4,5].map(n=>`<button type="button" id="s-${k}${n}" data-k="${k}" data-n="${n}" class="${n<=rate[k]?'on':''}" aria-pressed="${n===rate[k]}" aria-label="${l}: ${n} star${n>1?'s':''}">${n<=rate[k]?'★':'☆'}</button>`).join('')};
+function open(id){
+  const s=shows.find(x=>x.id===id)||{status:'next'};cur=id;arm=0;
+  $('dt').textContent=id?s.title:'Add a title';
+  for(const k of F)$(k).value=k==='group'?(groups.find(g=>g.id===s.group)?.name||''):s[k]||'';
+  $('traits').innerHTML=Object.entries(TR).map(([k,n])=>`<label><input type="checkbox" id="t-${k}"${(s.traits||[]).includes(k)?' checked':''}>${esc(n)}</label>`).join('');
+  rate={story:rs(s),art:ra(s)};paint();$('ferr').textContent='';$('del').hidden=!id;$('del').textContent='Remove';
+  if(!$('dlg').open)$('dlg').showModal();
+}
+document.addEventListener('click',e=>{const v=e.target.closest('g[data-id]'),mo=e.target.closest('g[data-more]');if(v){open(v.dataset.id);return}if(mo){showMore(mo);return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id)open(b.dataset.id);
+  else if(b.dataset.s){sort=[b.dataset.s,sort[0]===b.dataset.s?-sort[1]:/^(story|art)$/.test(b.dataset.s)?-1:1];const c=b.dataset.s;draw();document.querySelector(`[data-s="${c}"]`).focus()}
+  else if(b.dataset.n){const k=b.dataset.k,v=+b.dataset.n;rate[k]=rate[k]===v?0:v;if(rate[k]&&$('status').value==='next')$('status').value='done';const i=b.id;paint();$(i).focus()}});
+$('add').onclick=()=>open(null);$('cancel').onclick=()=>$('dlg').close();
+$('vChart').onclick=()=>{view='chart';draw()};$('vList').onclick=()=>{view='list';draw()};
+$('vVenn').onclick=()=>{view='venn';draw()};
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('#venn g');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dataset.id?open(t.dataset.id):showMore(t)}});
+const vro=new ResizeObserver(()=>{if(view==='venn'&&Math.abs($('venn').clientWidth-vw)>8)draw()});vro.observe($('venn'));
+$('bkey').innerHTML=BOOK;for(const k of KS)$('k-'+k).onchange=draw;$('all').onclick=()=>{for(const k of KS)$('k-'+k).checked=true;$('find').value='';$('svc').value='';$('fmt').value='';draw();$('k-done').focus()};
+$('find').oninput=draw;$('svc').oninput=draw;$('fmt').onchange=draw;
+$('f').oninput=()=>$('ferr').textContent='';
+$('f').onsubmit=e=>{e.preventDefault();
+  const t=$('title').value.trim(),gn=$('group').value.trim();
+  if(!t){$('ferr').textContent='Enter a title first.';$('title').focus();return}
+  if(shows.some(s=>s.id!==cur&&s.title.toLowerCase()===t.toLowerCase())){$('ferr').textContent='That title is already on your shelf.';return}
+  let g=groups.find(x=>x.name.toLowerCase()===gn.toLowerCase());
+  const id=cur||nid(t),old=shows.find(s=>s.id===id);
+  const data={...old,id,title:t,status:$('status').value,ratingStory:rate.story,ratingArt:rate.art,weight:+$('weight').value||0,traits:picked(),kind:$('kind').value,manga:$('manga').value,about:$('about').value.trim(),review:$('review').value.trim(),service:$('service').value.trim(),finished:$('finished').value};
+  if(commit(d=>{if(gn&&gn!==NG&&!g){g={id:nid(gn),name:gn,note:''};d.groups.push(g)}data.group=g?.id||'';const i=d.titles.findIndex(s=>s.id===id);i<0?d.titles.push(data):d.titles[i]=data},'Saved '+t+'.'))$('dlg').close();else $('ferr').textContent="That didn't save. This browser is blocking storage or it's full."};
+$('del').onclick=()=>{if(!arm){arm=1;$('del').textContent='Remove for good?';return}
+  const t=$('title').value;commit(d=>{d.titles=d.titles.filter(s=>s.id!==cur)},'Removed '+t+'.',1);$('dlg').close()};
+$('undo').onclick=()=>{const p=prev;if(p&&store(p)){use(p);prev=null;say('Undone.');draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b)b.closest('dialog').close()});
+// ---- First run, sample, backup
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const welcome=()=>{$('nErr').textContent='';$('nName').value='My anime and manga shelf';$('nFav').value='';$('dNew').showModal()};
+$('nGo').onclick=()=>{
+  const s=starter(),seen=new Set();s.name=clip($('nName').value,60)||s.name;
+  for(const line of $('nFav').value.split('\n')){const t=clip(line,200),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);s.titles.push({title:t,status:'done'})}}
+  const n=s.titles.length;
+  if(!commit(d=>Object.assign(d,clean(s)),n?`Added ${n} ${n===1?'favorite':'favorites'}. Click one to rate it, or press Ask an AI to sort them into groups.`:'Your shelf is ready.')){$('nErr').textContent='This browser is blocking storage, so your shelf can\'t be saved here.';return}
+  $('dNew').close();navigator.storage?.persist?.().catch(()=>{})};
+$('nSample').onclick=()=>{commit(d=>Object.assign(d,clean({...starter(),name:'A sample shelf',sample:true,titles:SAMPLE})),'');$('dNew').close()};
+$('own').onclick=()=>{commit(d=>Object.assign(d,starter()),'');welcome()};
+$('nRes').onclick=$('bRes').onclick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const err=$('dNew').open?$('nErr'):$('bErr');err.textContent='';
+  try{if(f.size>2e7)throw Error('That file is too big to be a Story & Art backup.');
+    let j;try{j=JSON.parse(await f.text())}catch{throw Error('That file can\'t be read. Choose the .json file you saved from Story & Art.')}
+    const c=clean(j);if(!commit(d=>Object.assign(d,c),`Restored ${c.titles.length} titles from your backup.`,shows.length>0))throw Error('That didn\'t save. This browser is blocking storage or it\'s full.');
+    $('dNew').close();$('dBk').close()}catch(x){err.textContent=x.message}};
+$('oBk').onclick=()=>{$('bErr').textContent='';$('last').textContent=S.backedUp?'Last backup saved: '+S.backedUp:'You haven\'t saved a backup yet.';$('dBk').showModal()};
+$('bSave').onclick=()=>{commit(d=>{d.backedUp=today()},'Backup saved. Look for it in your downloads.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`story-and-art-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('dBk').close()};
+// ---- Ask an AI
+const TASKS=[['suggest','Suggest titles I might like','Suggest 8 titles that aren\'t on my shelf and that I might like, going by my stars, reviews and groups. Mix anime and manga. In "reason", say which of my titles each one is like.'],
+  ['sort','Sort my titles into groups and circles','Look at titles with no group, circles, weight or summary, and fill in those details. Use my existing groups where they fit. You may name a new group if several titles need one.'],
+  ['fill','Fill in missing details','For titles already on my shelf, fill in only what is missing: format, manga link, weight, circles and a one-sentence summary without spoilers.'],
+  ['own','Something else (describe it below)','Do what I ask in my note below.']];
+$('tasks').insertAdjacentHTML('beforeend',TASKS.map(([k,n],i)=>`<label class="ck"><input type="radio" name="task" value="${k}"${i?'':' checked'}><span>${n}</span></label>`).join(''));
+const WN=['','light','medium','heavy'],WV={light:1,medium:2,heavy:3};
+function prompt(){
+  const task=TASKS.find(x=>x[0]===document.querySelector('[name=task]:checked').value)[2],note=$('aNote').value.trim(),rev=$('aRev').checked,drop=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v&&(!Array.isArray(v)||v.length)));
+  const list=shows.map(s=>JSON.stringify(drop({title:s.title,status:s.status,format:isM(s)?'manga':s.kind||'series',mangaLink:s.manga,group:groups.find(g=>g.id===s.group)?.name,weight:WN[s.weight],circles:(s.traits||[]).map(c=>TR[c]),storyStars:s.ratingStory,artStars:s.ratingArt,summary:s.about,where:s.service,review:rev?s.review:''}))).join('\n');
+  return `You're helping me with my anime and manga shelf.
+
+WHAT I'D LIKE
+${task}${note?'\n\nMy note: '+note:''}
+
+HOW TO ANSWER
+Reply with one JSON code block and nothing else, in this shape:
+{"changes":[{"title":"","status":"next","format":"series","mangaLink":"source","group":"","weight":"light","circles":[],"summary":"","where":"","reason":""}]}
+
+- One entry per title. To change a title I already have, spell it exactly as I do and include only the fields you're changing.
+- status: "next" (to try), "now" (in progress) or "done". Only for titles that are new to my shelf.
+- format: "series", "film" or "manga" (use "manga" when the entry is the manga itself).
+- mangaLink: "source" (based on a manga), "also" (a manga version came later), "only" (manga with no anime) or "none". Leave it out if you aren't sure.
+- weight: "light", "medium" or "heavy", for how emotionally heavy it is.
+- circles: only from this list: ${JSON.stringify(S.circles.map(c=>c.name))}
+- summary: one sentence, no spoilers. Mention strong violence, sexual content or other upsetting themes.
+- where: leave it out unless you have just looked it up.
+- reason: a short sentence about why.
+- Only use titles that really exist. If you aren't sure one does, leave it out.
+- Don't include stars or reviews. Those are mine to write.
+
+MY GROUPS
+${groups.map(g=>'- '+g.name+(g.note?' ('+g.note+')':'')).join('\n')||'(none yet)'}
+
+MY SHELF
+${list||'(empty)'}`}
+const showP=()=>{$('prompt').value=prompt();$('aDone').textContent=''};
+let plan=[];const resetAi=()=>{plan=[];$('aErr').textContent='';$('aOut').hidden=$('aApply').hidden=true;$('aList').innerHTML=''};
+$('oAi').onclick=()=>{$('aIn').value='';resetAi();showP();$('dAi').showModal()};
+$('tasks').onchange=$('aNote').oninput=$('aRev').onchange=showP;$('aIn').oninput=resetAi;
+$('aCopy').onclick=async()=>{
+  if(document.querySelector('[name=task]:checked').value==='own'&&!$('aNote').value.trim()){$('aDone').textContent='Describe what you\'d like in the box above first.';$('aNote').focus();return}
+  showP();let ok=false;try{await navigator.clipboard.writeText($('prompt').value);ok=true}catch{$('aSee').open=true;$('prompt').focus();$('prompt').select();try{ok=document.execCommand('copy')}catch{}}
+  $('aDone').textContent=ok?'Copied. Paste it into your AI chat.':'Select the message below and copy it yourself.'};
+function readAnswer(txt){
+  const tries=[...txt.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m=>m[1]);tries.push(txt);const i=txt.search(/[{[]/),j=Math.max(txt.lastIndexOf('}'),txt.lastIndexOf(']'));if(i>=0&&j>i)tries.push(txt.slice(i,j+1));
+  for(const x of tries)try{const o=JSON.parse(x),a=Array.isArray(o)?o:o?.changes;if(Array.isArray(a))return a}catch{}
+  return null}
+// Turns an answer into a list of approved-field changes. Stars and reviews are never read.
+function planFrom(a){
+  const out=[],seen=new Set();let more=0;
+  for(const c of a.slice(0,300)){
+    const t=clip(c?.title,200),k=t.toLowerCase();if(!t||seen.has(k))continue;seen.add(k);
+    const old=shows.find(s=>s.title.toLowerCase()===k),n={},say=[],low=v=>clip(v,30).toLowerCase();
+    const set=(f,v,l,from,to)=>{if(v===''||v===(old?.[f]??''))return;n[f]=v;say.push(old&&from?`${l}: ${from} → ${to}`:`${l}: ${to}`)};
+    if(!old){n.status=one(low(c.status),['next','now','done'])||'next'}
+    const f=low(c.format);if(['series','film','manga'].includes(f)){const v=f==='series'?'':f;if(v!==(old?.kind||'')){n.kind=v;say.push('Format: '+f)}else if(!old)say.push('Format: '+f)}
+    const ml=one(low(c.mangaLink),['source','also','only','none']);set('manga',ml,'Manga',MG[old?.manga],MG[ml]);
+    const w=WV[low(c.weight)]||'';set('weight',w,'Weight',WT[old?.weight],WT[w]);
+    const g=clip(c.group,60);if(g&&g!==NG){const now=groups.find(x=>x.id===old?.group)?.name||'';if(now.toLowerCase()!==g.toLowerCase()){n.groupName=g;say.push((old&&now?`Group: ${now} → ${g}`:'Group: '+g)+(groups.some(x=>x.name.toLowerCase()===g.toLowerCase())?'':' (new group)'))}}
+    if(Array.isArray(c.circles)){const ids=[...new Set(c.circles.map(x=>S.circles.find(y=>y.name.toLowerCase()===clip(x,60).toLowerCase())?.id).filter(Boolean))];if(ids.length&&[...ids].sort().join()!==[...(old?.traits||[])].sort().join()){n.traits=ids;say.push('Circles: '+ids.map(x=>TR[x]).join(', '))}}
+    const ab=clip(c.summary,2000);set('about',ab,'Summary','',ab);const sv=clip(c.where,100);set('service',sv,'Where',old?.service,sv);
+    if(old&&!Object.keys(n).length){more++;continue}
+    out.push({t:old?.title||t,id:old?.id,n,say,why:clip(c.reason,400)})}
+  return [out,more]}
+$('aCheck').onclick=()=>{resetAi();const txt=$('aIn').value.trim();
+  if(!txt){$('aErr').textContent='Paste the AI\'s answer first.';$('aIn').focus();return}
+  const a=readAnswer(txt);if(!a){$('aErr').textContent='That answer isn\'t in the right format. Ask your AI: "Please send that again as one complete JSON code block."';return}
+  const [p,same]=planFrom(a);plan=p;if(!p.length){$('aErr').textContent=same?'Your shelf already has everything in that answer.':'There were no titles in that answer.';return}
+  $('aList').innerHTML=p.map((x,i)=>`<label class="ck"><input type="checkbox" data-p="${i}" checked><span><b>${esc(x.t)}</b> ${x.id?'(change)':`(new: ${({next:'to try',now:'in progress',done:'watched or read'})[x.n.status]})`}${x.why?`<small><i>${esc(x.why)}</i></small>`:''}${x.say.map(y=>`<small>${esc(y)}</small>`).join('')}</span></label>`).join('');
+  $('aOut').hidden=false;tally();$('aOut').scrollIntoView({block:'start'})};
+const chosen=()=>[...document.querySelectorAll('[data-p]:checked')].map(b=>plan[+b.dataset.p]);
+const tally=()=>{const n=chosen().length;$('aApply').hidden=!plan.length;$('aApply').disabled=!n;$('aApply').textContent=n?`Keep ${n} of ${plan.length}`:'Tick what you want to keep'};
+$('aList').onchange=tally;
+$('aApply').onclick=()=>{const p=chosen(),add=p.filter(x=>!x.id).length,ch=p.length-add;
+  const ok=commit(d=>{for(const x of p){const {groupName,...n}=x.n;if(groupName){let g=d.groups.find(y=>y.name.toLowerCase()===groupName.toLowerCase());if(!g)d.groups.push(g={id:nid(groupName),name:groupName,note:''});n.group=g.id}
+    const s=d.titles.find(y=>y.id===x.id);s?Object.assign(s,n):d.titles.push({title:x.t,...n,id:nid(x.t)})}Object.assign(d,clean(d))},[add&&`Added ${add}`,ch&&`changed ${ch}`].filter(Boolean).join(', ').replace(/^c/,'C')+'.',1);
+  if(ok)$('dAi').close();else $('aErr').textContent='That didn\'t save. This browser is blocking storage or it\'s full.'};
+// ---- Customize
+let D;
+function paintSet(){
+  const row=(k,i,v,n,len,note)=>`<div class="er"><input data-k="${k}" data-i="${i}" data-f="name" value="${esc(v.name)}" maxlength="${len}" aria-label="${n} ${i+1} name">${note?`<input data-k="${k}" data-i="${i}" data-f="note" value="${esc(v.note)}" maxlength="100" placeholder="Note (optional)" aria-label="${n} ${i+1} note"><button type="button" data-ed="g^" data-i="${i}" aria-label="Move ${esc(v.name||n)} up"${i?'':' disabled'}>↑</button>`:''}<button type="button" data-ed="${k}-" data-i="${i}" aria-label="Remove ${esc(v.name||n)}">✕</button></div>`;
+  $('sG').innerHTML=D.groups.map((g,i)=>row('g',i,g,'Group',60,1)).join('');$('sC').innerHTML=D.circles.map((c,i)=>row('c',i,c,'Circle',28)).join('');
+  const opt=v=>`<option value="">Choose a circle</option>`+[...D.circles,{id:'heavy',name:'Heavy themes'}].map(c=>`<option value="${c.id}"${c.id===v?' selected':''}>${esc(c.name||'Unnamed')}</option>`).join('');
+  $('sD').innerHTML=D.diagrams.map((d,i)=>`<div class="dg"><div class="er" style="margin:0"><input data-k="d" data-i="${i}" data-f="title" value="${esc(d.title)}" maxlength="60" aria-label="Diagram ${i+1} title"><button type="button" data-ed="d-" data-i="${i}" aria-label="Remove diagram ${i+1}">✕</button></div>${[0,1,2].map(j=>`<select data-i="${i}" data-j="${j}" aria-label="Diagram ${i+1}, circle ${j+1}">${opt(d.circles[j])}</select>`).join('')}</div>`).join('')}
+let wipe=0;
+$('oSet').onclick=()=>{D=structuredClone(S);wipe=0;$('sWipe').textContent='Erase this shelf';$('sErr').textContent='';$('sName').value=S.name;paintSet();$('dSet').showModal()};
+$('dSet').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;$('sErr').textContent='';if(t.dataset.f)({g:D.groups,c:D.circles,d:D.diagrams})[t.dataset.k][i][t.dataset.f]=t.value;else if(t.dataset.j)D.diagrams[i].circles[+t.dataset.j]=t.value});
+$('dSet').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;const a=b.dataset.ed,i=+b.dataset.i,L={g:D.groups,c:D.circles,d:D.diagrams}[a[0]];let f='';
+  if(a==='g+')L.push({id:nid('group'),name:'',note:''}),f='#sG .er:last-child input';if(a==='c+')L.push({id:nid('circle'),name:''}),f='#sC .er:last-child input';if(a==='d+'){if(L.length>7){$('sErr').textContent='Eight diagrams is the most a shelf can have.';return}L.push({title:'',circles:['','','']});f='#sD .dg:last-child input'}
+  if(a==='g^')L.splice(i-1,0,...L.splice(i,1));if(a[1]==='-')L.splice(i,1);paintSet();if(f)document.querySelector(f).focus()});
+$('sSave').onclick=()=>{const bad=m=>{$('sErr').textContent=m},dup=a=>new Set(a.map(x=>x.name.trim().toLowerCase())).size<a.length;
+  D.groups=D.groups.filter(g=>g.name.trim());D.circles=D.circles.filter(c=>c.name.trim());const ids=new Set([...D.circles.map(c=>c.id),'heavy']);
+  if(dup(D.groups)){paintSet();return bad('Two groups have the same name.')}if(dup(D.circles)){paintSet();return bad('Two circles have the same name.')}
+  for(const d of D.diagrams){const n=d.title.trim()||'your new diagram';if(!d.title.trim()||d.circles.some(c=>!ids.has(c))||new Set(d.circles).size<3){paintSet();return bad(`Give ${n} a title and three different circles, or remove it.`)}}
+  D.name=$('sName').value;const c=clean(D);if(commit(d=>Object.assign(d,c),'Saved your changes.',1))$('dSet').close();else bad('That didn\'t save. This browser is blocking storage or it\'s full.')};
+$('sWipe').onclick=()=>{if(!wipe){wipe=1;$('sWipe').textContent='Erase everything for good?';return}
+  if(commit(d=>Object.assign(d,starter()),'')){try{localStorage.removeItem(KEY)}catch{}$('dSet').close();welcome()}};
+$('dNew').addEventListener('cancel',e=>{if(!localStorageHas())store(S)});
+const localStorageHas=()=>{try{return !!localStorage.getItem(KEY)}catch{return false}};
+// Made-up titles, so the sample doesn't depend on any real series.
+const SAMPLE=[['Tofu Shop Time Machine','done','comedy','','also',1,5,3,'funny,family','A family tofu shop keeps delivering to the wrong century.','The delivery scooter deserves its own series.','Streamly'],
+['My Landlord Is a Thunder God','done','comedy','manga','source',1,4,4,'funny,magic,family','Rent is due, and so is the storm.','',''],
+['Captain Umbrella Saves Tuesday','next','comedy','','none',1,0,0,'funny,fights','A hero whose powers only work in light rain.','','Streamly'],
+['The Lighthouse Keeps a Cat','done','quiet','film','none',2,5,5,'moving,outsider,art','A retired sailor and a stray cat share one long winter.','I still think about the ending.',''],
+['Seventeen Quiet Letters','next','quiet','manga','only',3,0,0,'moving,outsider','A postal worker delivers letters that arrived too late.','','PageTurner'],
+['Paper Crane Protocol','done','mystery','','source',3,4,5,'puzzle,fights,art','Two rival codebreakers leave each other clues in folded paper.','The artwork in the final case is stunning.','Streamly'],
+['Midnight Locker Nine','now','mystery','','also',2,0,0,'puzzle,funny,magic','Something new appears in the same school locker every night.','','ToonHarbor'],
+['Ink Below the Ice','next','mystery','manga','only',3,0,0,'puzzle,moving,magic','A mapmaker finds drawings of herself under a frozen lake.','','PageTurner'],
+['Ramen Knight Zero','done','adventure','','source',2,3,4,'funny,moving,fights,outsider','A disgraced knight fights for the perfect broth.','','ToonHarbor'],
+['The Clockmaker\'s Fox','next','adventure','','source',2,0,0,'magic,fights,moving,outsider,family','A fox spirit winds the clock that keeps winter away.','','Streamly'],
+['Team Seaweed!','now','family','','source',1,4,3,'funny,moving,family','The worst swim club in the prefecture refuses to quit.','','Streamly'],
+['Gravity Club After School','next','family','','',1,0,0,'funny,family','Five students float for one hour a day and tell nobody.','',''],
+['Two Umbrellas, One Bus Stop','done','romance','manga','source',1,5,4,'funny,moving','They\'ve waited for the same bus for a year without speaking.','Slow in the best way.',''],
+['Promise Me a Comet','next','romance','film','also',2,0,0,'moving,magic','Childhood friends agree to meet when the comet returns.','','ToonHarbor']]
+.map(([title,status,group,kind,manga,weight,ratingStory,ratingArt,tr,about,review,service])=>({title,status,group,kind,manga,weight,ratingStory,ratingArt,traits:tr.split(','),about,review,service}));
+// ---- Start
+{let raw=null,bad=false;
+  try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch{mem=true}
+  let s=null;if(raw)try{s=clean(JSON.parse(raw))}catch{bad=true;try{localStorage.setItem(KEY+'-damaged',raw)}catch{}}
+  use(s||starter());draw();
+  if(bad)say('Your saved shelf couldn\'t be read, so a fresh one was started. Restore a backup if you have one.',1);
+  else if(mem)say('This browser is blocking storage, so changes will be lost when you close the page. Save a backup before you go.',1);
+  if(!s){const m=$('msg').className.includes('bad')?$('msg').textContent:'';welcome();$('nErr').textContent=m}
+  addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{use(clean(JSON.parse(e.newValue)));prev=null;say('Updated from another tab.');draw()}catch{}})}
+}
+</script></body></html>

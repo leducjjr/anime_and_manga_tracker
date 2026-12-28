@@ -1,0 +1,6 @@
+# Your own shelf - never commit it
+story-and-art-backup*.json
+
+# Python
+__pycache__/
+*.pyc
