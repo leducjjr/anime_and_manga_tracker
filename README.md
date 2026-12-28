@@ -1,17 +1,20 @@
 # Story & Art
 
-**A private shelf for the anime and manga you love.** Rate the story and the artwork separately, see what your
-favorites have in common, and find what to try next, with help from any AI if you want it.
+**A private shelf for the stories you love, whether you watch, read or play them.** Rate the story and the artwork
+separately, compare versions of the same story, and find what to try next, with help from any AI if you want it.
 
 **[Open the app](https://leducjjr.github.io/anime_and_manga_tracker/app.html)** ·
 [Website](https://leducjjr.github.io/anime_and_manga_tracker/)
 
 ![The chart view, with made-up titles](docs/images/chart.png)
 
+- **A shelf for each kind of story.** Fantasy, medical dramas, superhero adventures, space operas, or anime and
+  manga. Each has its own name, groups and themes.
+- **Films and shows, written works, and games.** Compare versions of a story side by side, link titles set in the same
+  story world, and note where it started.
 - **Chart, List and Venn views.** Groups you name yourself, a list that sorts by any column, and Venn diagrams
   that show, for example, what's funny *and* moving but has no big fights.
-- **Separate stars for story and artwork**, plus reviews, weight (light to heavy), and where to watch or read.
-- **Anime and manga together.** See which shows have a manga, and track the manga as its own entry.
+- **Separate stars for story and artwork**, plus reviews, weight (light to heavy), and where to find it.
 - **Your own groups, circles and diagrams.** Press **Customize**.
 - **Any AI, or none.** The app writes a message for you to paste into any AI chat, and you approve each change it
   suggests. It can't change your stars or reviews.
@@ -40,8 +43,8 @@ streams.
 
 ## Back up your shelf
 
-Clearing your browser data erases your shelf. **Back up** saves it as a file that you can restore here or on
-another device. The online and downloaded versions keep separate shelves; a backup moves between them.
+Clearing your browser data erases your shelves. **Back up** saves one shelf, or all of them, as a file that
+you can restore here or on another device. Restoring adds shelves; it never replaces the ones you have. The online and downloaded versions keep separate shelves; a backup moves between them.
 
 The file is plain JSON, described in [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md).
 

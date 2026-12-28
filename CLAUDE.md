@@ -1,6 +1,7 @@
 # CLAUDE.md: context for future development sessions
 
-**Story & Art**: a private anime and manga shelf. Scope is anime and manga only, on purpose. License: MIT.
+**Story & Art**: private shelves for stories people watch, read or play. Three types: film or show, written work, game.
+Each shelf has a theme its owner chooses (fantasy, space operas, anime and manga). License: MIT.
 
 ## Hard rules
 
@@ -14,8 +15,10 @@
 ## Layout
 
 - `docs/` is served by GitHub Pages. `docs/index.html` is the website, `docs/app.html` is the whole app.
-- In the app: `clean()` validates data, `commit()` makes and saves every change (with undo), `draw()` renders,
+- In the app: `clean()` validates and upgrades data, `commit()` changes the open shelf and `commitLib()`
+  the set of shelves (both save, with undo), `draw()` renders,
   `pack()` fits names inside Venn regions, `prompt()` / `readAnswer()` / `planFrom()` handle the AI steps.
+- `twins()` finds titles that share a title or story world; `others()` lists the other types a story exists in.
 - `docs/DATA-FORMAT.md` describes the data. If a stored field changes, bump `version` and convert old data in `clean()`.
 
 ## Working here

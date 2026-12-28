@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Story &amp; Art</title>
-<meta name="description" content="A private shelf for the anime and manga you love. Everything stays on your own device.">
+<meta name="description" content="A private shelf for the stories you love: films, shows, books, comics and games. Everything stays on your own device.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -20,8 +20,8 @@ button{cursor:pointer}button:hover{border-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <style>
-header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}.tools input{flex:1 1 200px}.tools #svc{flex:0 1 190px}.tools select{flex:0 1 190px}
+#shelfbar{margin-bottom:18px}header h1{overflow-wrap:anywhere}header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}.tools input{flex:1 1 200px}.tools #svc,.tools #fmt{flex:1 1 150px}.tools select{flex:0 1 190px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row .gap{flex:1}
 .note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--tint);border-radius:10px;padding:10px 14px;margin-top:18px}
 .seg{display:flex}.seg button:first-child{border-radius:8px 0 0 8px}.seg button+button{margin-left:-1px;border-radius:0}.seg button:last-child{border-radius:0 8px 8px 0}
@@ -29,17 +29,21 @@ header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-
 #msg{min-height:22px}
 .vkey{display:flex;flex-wrap:wrap;gap:6px 36px;align-items:end;margin-top:14px}.vkey fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 18px}.vkey legend{padding:0;font-size:14px;font-weight:500;color:var(--mute)}.vkey label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.vkey input{width:20px;height:20px;min-height:0;flex:none;margin:0}.vkey .chip{pointer-events:none;margin:0;min-height:0;padding:3px 10px;border-radius:8px;border:1px solid var(--edge)}.vkey .chip.next{border:1px dashed var(--blue)}.vkey .chip.now{border-style:solid}.vkey button:disabled{opacity:.45;cursor:default}.vkey p{min-height:44px;display:flex;align-items:center;gap:10px}#msg.bad{color:var(--err)}
 </style>
-<header><div><h1 id="name">My anime and manga shelf</h1><p class="mute" id="count"></p></div><div class="row"><button type="button" id="oAi">Ask an AI</button><button type="button" id="oBk">Back up</button><button type="button" id="oSet">Customize</button><button class="main" id="add">Add a title</button></div></header>
+<div class="row" id="shelfbar"><label class="row" style="font-size:14px;color:var(--mute)">Shelf <select id="shelf" style="max-width:260px"></select></label><button type="button" id="rename">Rename</button><button type="button" id="newShelf">New shelf</button></div>
+<header><div><h1 id="name"></h1>
+<form id="ren" hidden style="margin:0 0 6px"><div class="row"><input id="renName" maxlength="60" aria-label="Shelf name" style="width:auto;flex:1 1 240px"><button class="main">Save name</button><button type="button" id="renNo">Cancel</button></div></form>
+<p class="mute" id="count"></p></div><div class="row"><button type="button" id="oAi">Ask an AI</button><button type="button" id="oBk">Back up</button><button type="button" id="oSet">Customize</button><button class="main" id="add">Add a title</button></div></header>
 <p id="sample" class="note" hidden>You're looking at a sample with made-up titles. <button type="button" id="own">Start my own shelf</button></p>
 <div class="tools">
 <input id="find" type="search" placeholder="Find a title" aria-label="Find a title">
-<input id="svc" type="search" list="svcs" placeholder="Any service" aria-label="Filter by where to watch or read it" autocomplete="off">
-<select id="fmt" aria-label="Format"><option value="">Any format</option><option value="series">Series</option><option value="film">Films</option><option value="manga">Manga</option></select>
+<input id="svc" type="search" list="svcs" placeholder="Any service" aria-label="Filter by where to find it" autocomplete="off">
+<input id="fmt" type="search" list="fmts" placeholder="Any format" aria-label="Filter by format" autocomplete="off">
+<select id="ver" aria-label="Other versions"><option value="">Any versions</option><option value="has">Has other versions</option><option value="film">Also a film or show</option><option value="written">Also a written work</option><option value="game">Also a game</option><option value="none">No other versions</option><option value="unk">Not confirmed (?)</option></select>
 <div class="seg"><button id="vChart" aria-pressed="true">Chart</button><button id="vList" aria-pressed="false">List</button><button id="vVenn" aria-pressed="false">Venn</button></div>
 </div>
 <div class="vkey" id="bar">
-<fieldset><legend>Where I am with it</legend><label><input type="checkbox" id="k-done" checked><span class="chip">Watched or read</span></label><label><input type="checkbox" id="k-now" checked><span class="chip next now">Watching or reading</span></label><label><input type="checkbox" id="k-next" checked><span class="chip next">Try next</span></label></fieldset>
-<fieldset><legend>Anime and manga</legend><label><input type="checkbox" id="k-both" checked>Anime with a manga <span id="bkey"></span></label><label><input type="checkbox" id="k-anime" checked>Anime only <span class="mute" title="Manga connection isn't confirmed">(? = not confirmed)</span></label><label><input type="checkbox" id="k-manga" checked>Manga</label></fieldset>
+<fieldset><legend>Where I am with it</legend><label><input type="checkbox" id="k-done" checked><span class="chip">Finished</span></label><label><input type="checkbox" id="k-now" checked><span class="chip next now">In progress</span></label><label><input type="checkbox" id="k-next" checked><span class="chip next">Try next</span></label></fieldset>
+<fieldset id="types"><legend>Type</legend></fieldset>
 <p class="mute"><span id="shown" aria-live="polite"></span> <button type="button" id="all" disabled>Show everything</button></p>
 </div>
 <div class="row"><p class="mute" id="msg" aria-live="polite"></p><button type="button" id="undo" hidden>Undo</button></div>
@@ -52,7 +56,7 @@ tbody th{font-weight:700}tbody th small{display:block;font-weight:400;font-size:
 .chip{min-height:36px;padding:4px 11px;margin:0 6px 8px 0;font-size:15px;text-align:left}
 .chip small{font-size:13px;margin-left:5px;opacity:.9}.chip b{color:var(--star);font-weight:500;margin-left:5px;white-space:nowrap}
 .q{display:inline-block;margin-left:6px;font-weight:700;cursor:help}
-.bk{width:15px;height:15px;margin-left:6px;vertical-align:-2px}
+.bk{width:15px;height:15px;margin-left:6px;vertical-align:-2px}.bk.own{margin:0 6px 0 0}.vkey .bk.own{margin:0 -2px 0 0}
 .next{background:var(--tint);color:var(--blue);border:1px dashed var(--dash)}.now{border-style:solid;border-color:var(--blue)}
 #list thead button{border:0;padding:4px 0;font-weight:500;color:var(--mute)}
 #list td:first-child button{border:0;padding:0;min-height:32px;text-align:left;color:var(--blue);font-weight:500}
@@ -64,7 +68,7 @@ tbody th{font-weight:700}tbody th small{display:block;font-weight:400;font-size:
 @media(max-width:900px){#list thead tr{display:flex;flex-wrap:wrap;gap:0 16px;border-bottom:1px solid var(--line)}#list thead th{border:0;padding:0}#list thead button{min-height:44px}
 #list tbody tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#list tbody td{display:block;border:0;padding:1px 0}#list td:empty{display:none}#list .st::before{content:attr(data-l) ' ';color:var(--ink)}}
 </style>
-<table id="chart"><thead><tr><th scope="col">What they share</th><th scope="col">You've watched or read</th><th scope="col">Try next</th></tr></thead><tbody></tbody></table>
+<table id="chart"><thead><tr><th scope="col">What they share</th><th scope="col">Finished</th><th scope="col">In progress and to try</th></tr></thead><tbody></tbody></table>
 <table id="list" hidden><thead><tr id="heads"></tr></thead><tbody></tbody></table>
 <style>
 #venn section{padding:28px 0 24px;border-bottom:1px solid var(--line)}#venn section>p{margin-top:4px}
@@ -81,7 +85,7 @@ tbody th{font-weight:700}tbody th small{display:block;font-weight:400;font-size:
 .tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.tr label{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:400;font-size:15px}.tr input{width:20px;height:20px;min-height:0;flex:none}
 </style>
 <div id="venn" hidden></div>
-<p class="mute" id="key" style="margin-top:16px">Click any title for its summary, or to rate, review or move it. A solid blue outline means you're watching or reading it now. A small book means there's a manga; the word manga after it means that entry is the manga itself.</p>
+<p class="mute" id="key" style="margin-top:16px">Click any title for its summary, or to rate, review or move it. A solid blue outline means it's in progress. The icon before a title shows what it is, and icons after it show where else its story or world exists. A ? means that isn't confirmed.</p>
 </main>
 <style>
 dialog{width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:22px}
@@ -90,12 +94,15 @@ form{display:grid;gap:14px;margin-top:14px}form label,fieldset{display:grid;gap:
 form input,form textarea,form select{font-size:16px;font-weight:400;width:100%}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .stars{display:flex;gap:6px;align-items:center}.stars button{font-size:22px;line-height:1;width:44px;padding:0;color:var(--mute)}.stars .on{color:var(--star);border-color:var(--star)}
-#ferr{color:var(--err);font-size:14px}#del{color:var(--err)}
+#cmp{background:var(--tint);border-radius:10px;padding:10px 14px;font-size:15px}#cmp table{font-size:14px}#cmp th,#cmp td{padding:5px 10px 5px 0}#cmp tr:last-child>*{border:0}#cmp .st{color:var(--star);white-space:nowrap}#ferr{color:var(--err);font-size:14px}#del{color:var(--err)}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2>
 <form id="f" novalidate>
 <label>Title<input id="title" autocomplete="off" aria-describedby="ferr"></label>
-<div class="two"><label>Status<select id="status"><option value="next">Try next</option><option value="now">Watching or reading now</option><option value="done">Watched or read</option></select></label>
+<div class="two"><label>Type<select id="type"></select></label><label>Format (type to find or add)<input id="format" list="fmts" autocomplete="off" maxlength="40" placeholder="For example: Novel"></label></div><datalist id="fmts"></datalist>
+<label>Story world or series (optional, type to find or add)<input id="world" list="worlds" autocomplete="off" maxlength="60" placeholder="Links titles set in the same world, even with different names"></label><datalist id="worlds"></datalist>
+<div id="cmp" hidden></div>
+<div class="two"><label>Status<select id="status"><option value="next">Try next</option><option value="now">In progress</option><option value="done">Finished</option></select></label>
 <label>Group (type to find or add)<input id="group" placeholder="Leave blank to decide later" list="groups" autocomplete="off" aria-describedby="ferr"></label></div><datalist id="groups"></datalist>
 <div class="two"><label>Weight<select id="weight"><option value="">Not set</option><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
 <fieldset><legend style="padding:0;margin-bottom:5px">Story stars</legend><div class="stars" id="stars-story"></div></fieldset>
@@ -103,11 +110,11 @@ form input,form textarea,form select{font-size:16px;font-weight:400;width:100%}
 <label>Summary<textarea id="about" rows="2"></textarea></label>
 <fieldset><legend style="padding:0;margin-bottom:3px">Venn circles</legend><div class="tr" id="traits"></div></fieldset>
 <label>Your review<textarea id="review" rows="4" placeholder="What worked, what didn't, who you'd recommend it to"></textarea></label>
-<label>Format<select id="kind"><option value="">Series</option><option value="film">Film</option><option value="manga">Manga</option></select></label>
-<label>Manga<select id="manga"><option value="">Not confirmed</option><option value="source">Based on a manga</option><option value="also">Has a manga version (story began elsewhere)</option><option value="only">Manga only, no anime yet</option><option value="none">No manga</option></select></label>
-<div class="two"><label>Where to watch or read it<input id="service" list="svcs" autocomplete="off"></label><label>Date finished<input id="finished" type="date"></label></div><datalist id="svcs"></datalist>
+<fieldset><legend style="padding:0;margin-bottom:3px">This story or world also exists as</legend><div class="tr" id="vers"></div></fieldset>
+<label>Where did it start?<select id="first"></select></label>
+<div class="two"><label>Where to find it<input id="service" list="svcs" autocomplete="off"></label><label>Date finished<input id="finished" type="date"></label></div><datalist id="svcs"></datalist>
 <p id="ferr" aria-live="polite"></p>
-<div class="row"><button class="main" id="save">Save</button><button type="button" id="cancel">Cancel</button><span class="gap"></span><button type="button" id="del">Remove</button></div>
+<div class="row"><button class="main" id="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="another">Save and add another version</button><span class="gap"></span><button type="button" id="del">Remove</button></div>
 </form></dialog>
 <style>
 .stack{display:grid;gap:14px;margin-top:12px}.stack>label,.stack fieldset{display:grid;gap:5px;font-size:14px;font-weight:500;border:0;padding:0;margin:0}
@@ -120,24 +127,26 @@ dialog textarea,.stack input:not([type=checkbox],[type=radio]),.stack select{fon
 #dSet,#dAi{width:min(680px,calc(100vw - 24px))}#prompt{font:13px/1.45 ui-monospace,Consolas,monospace!important}
 dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);font-weight:500}
 </style>
-<dialog id="dNew" aria-labelledby="hNew"><h2 id="hNew">Welcome to Story &amp; Art</h2><div class="stack">
-<p>A shelf for the anime and manga you love, with separate stars for story and artwork. It's saved in this browser, on this device. Nothing is sent anywhere.</p>
-<label>What should your shelf be called?<input id="nName" maxlength="60" value="My anime and manga shelf"></label>
-<label>Name a few favorites, one per line (optional)<textarea id="nFav" rows="5" placeholder="Type the titles you'd tell a friend about"></textarea></label>
-<p class="mute">You can sort them into groups later, or let an AI suggest where they go.</p>
-<div class="row"><button type="button" class="main" id="nGo">Start my shelf</button><button type="button" id="nSample">Look at a sample</button><button type="button" id="nRes">Restore a backup</button></div>
+<dialog id="dNew" aria-labelledby="hNew"><h2 id="hNew"></h2><div class="stack">
+<p id="nIntro">A shelf for the stories you love, whether you watch, read or play them, with separate stars for story and artwork. It's saved in this browser, on this device. Nothing is sent anywhere.</p>
+<label>What should this shelf be called?<input id="nName" maxlength="60" placeholder="My stories"></label>
+<label>What goes on it? (optional)<input id="nAbout" maxlength="200" placeholder="For example: space operas, or medical dramas"></label>
+<label>Name a few favorites, one per line (optional)<textarea id="nFav" rows="4" placeholder="Type the titles you'd tell a friend about"></textarea></label>
+<label>What are most of those?<select id="nType"></select></label>
+<p class="mute">You can change any of this later, and sort titles into groups yourself or with an AI's help.</p>
+<div class="row"><button type="button" class="main" id="nGo">Start this shelf</button><button type="button" id="nSample">Look at a sample</button><button type="button" id="nRes">Restore a backup</button><button type="button" id="nNo" data-close>Cancel</button></div>
 <p class="err" id="nErr" aria-live="polite"></p></div></dialog>
-<dialog id="dBk" aria-labelledby="hBk"><h2 id="hBk">Back up your shelf</h2><div class="stack">
-<p>Your shelf lives in this browser. Clearing your browser data would erase it, so save a copy now and then. A backup also moves your shelf to another device.</p>
+<dialog id="dBk" aria-labelledby="hBk"><h2 id="hBk">Back up</h2><div class="stack">
+<p>Your shelves live in this browser. Clearing your browser data would erase them, so save a copy now and then. A backup also moves a shelf to another device. Restoring one adds it beside the shelves you have.</p>
 <p class="mute" id="last"></p>
-<div class="row"><button type="button" class="main" id="bSave">Save a backup file</button><button type="button" id="bRes">Restore from a file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
+<div class="row"><button type="button" class="main" id="bSave">Save this shelf</button><button type="button" id="bAll"></button><button type="button" id="bRes">Restore from a file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
 <p class="err" id="bErr" aria-live="polite"></p></div></dialog>
 <input type="file" id="file" accept=".json,application/json" aria-label="Choose a backup file" hidden>
 <dialog id="dAi" aria-labelledby="hAi"><h2 id="hAi">Ask an AI</h2><div class="stack">
 <p>Works with any AI chat. You copy a message to it, then paste its answer back. Nothing changes until you approve it.</p>
 <h3>1. Copy this to your AI</h3>
 <fieldset id="tasks"><legend style="padding:0">What would you like?</legend></fieldset>
-<label>Anything else it should know? (optional)<textarea id="aNote" rows="2" placeholder="For example: nothing too violent, and I only have Netflix"></textarea></label>
+<label>Anything else it should know? (optional)<textarea id="aNote" rows="2" placeholder="For example: nothing too violent, and mostly short books"></textarea></label>
 <label class="ck"><input type="checkbox" id="aRev"><span>Include my reviews<small>Helps with suggestions. Whatever you copy is shared with the AI service you paste it into.</small></span></label>
 <div class="row"><button type="button" class="main" id="aCopy">Copy the message</button><span class="mute" id="aDone" aria-live="polite"></span></div>
 <details id="aSee"><summary>See exactly what gets copied</summary><textarea id="prompt" rows="10" readonly aria-label="Message for your AI"></textarea></details>
@@ -145,63 +154,84 @@ dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);f
 <textarea id="aIn" rows="5" aria-label="The AI's answer" aria-describedby="aErr"></textarea>
 <div class="row"><button type="button" id="aCheck">Check the answer</button></div>
 <p class="err" id="aErr" aria-live="polite"></p>
-<div id="aOut" hidden><h3>3. Choose what to keep</h3><p class="mute">An AI can be wrong, especially about where something streams and whether it has a manga. It can never change your stars or reviews.</p><div id="aList"></div></div>
+<div id="aOut" hidden><h3>3. Choose what to keep</h3><p class="mute">An AI can be wrong, especially about where something streams and which other versions exist. It can never change your stars or reviews.</p><div id="aList"></div></div>
 <div class="row"><button type="button" class="main" id="aApply" hidden></button><span class="gap"></span><button type="button" data-close>Close</button></div></div></dialog>
 <dialog id="dSet" aria-labelledby="hSet"><h2 id="hSet">Customize your shelf</h2><div class="stack">
 <label>Shelf name<input id="sName" maxlength="60"></label>
+<label>What goes on it? (optional)<input id="sAbout" maxlength="200" placeholder="For example: superhero adventures"></label>
 <fieldset><legend style="padding:0">Groups, in the order they appear</legend><div id="sG"></div><div><button type="button" data-ed="g+">Add a group</button></div></fieldset>
 <fieldset><legend style="padding:0">Circles you can tick for each title</legend><div id="sC"></div><div><button type="button" data-ed="c+">Add a circle</button></div></fieldset>
 <fieldset><legend style="padding:0">Venn diagrams, three circles each</legend><div id="sD"></div><div><button type="button" data-ed="d+">Add a diagram</button></div></fieldset>
 <p class="mute">"Heavy themes" is filled in for you from each title's weight.</p>
 <p class="err" id="sErr" aria-live="polite"></p>
-<div class="row"><button type="button" class="main" id="sSave">Save changes</button><button type="button" data-close>Cancel</button><span class="gap"></span><button type="button" id="sWipe" style="color:var(--err)">Erase this shelf</button></div></div></dialog>
+<div class="row"><button type="button" class="main" id="sSave">Save changes</button><button type="button" data-close>Cancel</button><span class="gap"></span><button type="button" id="sWipe" style="color:var(--err)">Remove this shelf</button></div></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-let S,shows=[],groups=[],TR={},VN=[],view='chart',sort=['title',1],cur=null,rate={story:0,art:0},arm=0,prev=null,mem=false;
+let lib,S,adding=false,shows=[],groups=[],TR={},VN=[],view='chart',sort=['title',1],cur=null,rate={story:0,art:0},arm=0,prev=null,mem=false;
 const KEY='story-and-art',NG='Not grouped yet';
 const clip=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',one=(v,a)=>a.includes(v)?v:'';
 const nid=s=>'x-'+slug(s).slice(0,30)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-const starter=()=>({app:KEY,version:1,name:'My anime and manga shelf',backedUp:'',sample:false,
+const TYPES=[['film','Film or show','film or show','films and shows'],['written','Written work','written work','written works'],['game','Game','game','games']],TN=Object.fromEntries(TYPES.map(x=>[x[0],x[1]]));
+const FORMATS=['Anime series','Anime film','TV series','Film','Documentary','Novel','Short stories','Manga','Comic series','Graphic novel','Light novel','Audiobook','Role-playing game','Adventure game','Visual novel','Tabletop game'];
+const starter=()=>({id:nid('shelf'),name:'My stories',about:'',backedUp:'',sample:false,
   groups:[['comedy','Pure comedy','Here for the laughs'],['family','Found family','Unlikely people become a home'],['romance','Romance','Crushes, promises, mix-ups'],['adventure','Adventure and action','Big worlds, big fights'],['quiet','Quiet and thoughtful','Gentle or bittersweet'],['mystery','Mystery and suspense','Secrets and clever rivals']].map(([id,name,note])=>({id,name,note})),
-  circles:[['funny','Makes me laugh'],['moving','Tugs at the heart'],['fights','Big fights'],['magic','Magic or spirits'],['outsider','A lonely outsider'],['family','Found family'],['art','Stunning artwork'],['puzzle','Mystery or mind games']].map(([id,name])=>({id,name})),
+  circles:[['funny','Makes me laugh'],['moving','Tugs at the heart'],['fights','Big fights'],['magic','Magic or other worlds'],['outsider','A lonely outsider'],['family','Found family'],['art','Stunning artwork'],['puzzle','Mystery or mind games']].map(([id,name])=>({id,name})),
   diagrams:[{title:'What carries the story',circles:['funny','moving','fights']},{title:'Who it is about',circles:['magic','outsider','family']},{title:'What makes it grip',circles:['art','heavy','puzzle']}],
   titles:[]});
-// Reads any backup or saved shelf and keeps only what the app understands.
-function clean(d){
-  if(!d||typeof d!=='object'||d.app!==KEY||!Array.isArray(d.titles))throw Error('That file isn\'t a Story & Art backup.');
-  if(+d.version>1)throw Error('That backup came from a newer version of Story & Art. Download the latest version first.');
-  const id=v=>typeof v==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(v)?v:'',arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+const safeId=v=>typeof v==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(v)?v:'';
+// Version 1 held one shelf of anime and manga. Turn its titles into the current shape.
+const fromV1=s=>{const m=s.manga,w=s.kind==='manga'||m==='only',type=w?'written':'film',linked=m==='source'||m==='also';
+  return {...s,type,format:w?'Manga':s.kind==='film'?'Anime film':'Anime series',versions:linked?[w?'film':'written']:[],alone:m==='only'||m==='none',first:m==='source'||m==='only'?'written':m==='also'?'film':''}};
+// Reads any shelf and keeps only what the app understands.
+function cleanShelf(d){
+  const id=safeId,arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[],T=TYPES.map(x=>x[0]);
   const uniq=a=>{const seen=new Set();return a.filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id))},st=v=>Math.min(5,Math.max(0,Math.round(+v||0)));
-  const o={app:KEY,version:1,name:clip(d.name,60)||'My anime and manga shelf',backedUp:clip(d.backedUp,30),sample:d.sample===true};
+  const o={id:id(d.id)||nid('shelf'),name:clip(d.name,60)||'My stories',about:clip(d.about,200),backedUp:clip(d.backedUp,30),sample:d.sample===true};
   o.groups=uniq(arr(d.groups).map(g=>({id:id(g.id),name:clip(g.name,60),note:clip(g.note,100)})).filter(g=>g.name));
   o.circles=uniq(arr(d.circles).map(c=>({id:id(c.id),name:clip(c.name,28)})).filter(c=>c.name&&c.id!=='heavy'));
   const known=new Set([...o.circles.map(c=>c.id),'heavy']);
   o.diagrams=arr(d.diagrams).map(v=>({title:clip(v.title,60)||'Untitled',circles:[...new Set(Array.isArray(v.circles)?v.circles:[])].filter(c=>known.has(c))})).filter(v=>v.circles.length===3).slice(0,8);
-  o.titles=uniq(arr(d.titles).map(s=>({id:id(s.id)||nid(clip(s.title,200)||'x'),title:clip(s.title,200),short:clip(s.short,40),status:one(s.status,['next','now','done'])||'next',group:o.groups.some(g=>g.id===s.group)?s.group:'',kind:one(s.kind,['film','manga']),manga:one(s.manga,['source','also','only','none']),weight:[1,2,3].includes(+s.weight)?+s.weight:0,ratingStory:st(s.ratingStory),ratingArt:st(s.ratingArt),about:clip(s.about,2000),review:clip(s.review,10000),service:clip(s.service,100),finished:/^\d{4}-\d\d-\d\d$/.test(s.finished)?s.finished:'',traits:[...new Set(Array.isArray(s.traits)?s.traits:[])].filter(c=>known.has(c)&&c!=='heavy')})).filter(s=>s.title));
+  o.titles=uniq(arr(d.titles).map(s=>{const type=one(s.type,T)||'film',versions=T.filter(k=>k!==type&&Array.isArray(s.versions)&&s.versions.includes(k));
+    return {id:id(s.id)||nid(clip(s.title,200)||'x'),title:clip(s.title,200),short:clip(s.short,40),type,format:clip(s.format,40),world:clip(s.world,60),versions,alone:s.alone===true&&!versions.length,first:one(s.first,T),status:one(s.status,['next','now','done'])||'next',group:o.groups.some(g=>g.id===s.group)?s.group:'',weight:[1,2,3].includes(+s.weight)?+s.weight:0,ratingStory:st(s.ratingStory),ratingArt:st(s.ratingArt),about:clip(s.about,2000),review:clip(s.review,10000),service:clip(s.service,100),finished:/^\d{4}-\d\d-\d\d$/.test(s.finished)?s.finished:'',traits:[...new Set(Array.isArray(s.traits)?s.traits:[])].filter(c=>known.has(c)&&c!=='heavy')}}).filter(s=>s.title));
   return o}
-function use(s){S=s;shows=S.titles;groups=S.groups;TR=Object.fromEntries(S.circles.map(c=>[c.id,c.name]));VN=S.diagrams.map(d=>[d.title,d.circles]);document.title=S.name;$('name').textContent=S.name;$('sample').hidden=!S.sample}
-function store(s){if(mem)return true;try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}
-// Every change goes through here: copy, change, save, then show.
-function commit(change,msg,undoable){
-  const before=S,next=structuredClone(S);change(next);
-  if(!store(next)){say('That didn\'t save. This browser is blocking storage or it\'s full.',1);return false}
-  use(next);say(msg||'');prev=undoable?before:null;$('undo').hidden=!undoable;draw();return true}
+// Reads saved data or a backup file, from this version or an older one.
+function clean(d){
+  const no=()=>Error('That file isn\'t a Story & Art backup.');
+  if(!d||typeof d!=='object'||d.app!==KEY)throw no();
+  if(+d.version>2)throw Error('That backup came from a newer version of Story & Art. Download the latest version first.');
+  let list;if(Array.isArray(d.shelves))list=d.shelves.filter(x=>x&&typeof x==='object');
+  else if(Array.isArray(d.titles))list=[{...d,titles:d.titles.filter(x=>x&&typeof x==='object').map(fromV1)}];else throw no();
+  if(!list.length)throw no();
+  const seen=new Set(),shelves=list.slice(0,200).map(cleanShelf).map(s=>{if(seen.has(s.id))s.id=nid('shelf');seen.add(s.id);return s});
+  return {app:KEY,version:2,current:shelves.some(s=>s.id===d.current)?d.current:shelves[0].id,shelves}}
+let TWIN=new Map();
+function useLib(l){lib=l;S=l.shelves.find(s=>s.id===l.current);shows=S.titles;groups=S.groups;TR=Object.fromEntries(S.circles.map(c=>[c.id,c.name]));VN=S.diagrams.map(d=>[d.title,d.circles]);
+  TWIN=new Map();for(const s of shows)for(const k of keys(s)){if(!TWIN.has(k))TWIN.set(k,new Set());TWIN.get(k).add(s.type)}
+  document.title=S.name;$('name').textContent=S.name;$('sample').hidden=!S.sample;
+  $('shelf').innerHTML=l.shelves.map(s=>`<option value="${s.id}"${s.id===S.id?' selected':''}>${esc(s.name)}</option>`).join('')}
+function store(l){if(mem)return true;try{localStorage.setItem(KEY,JSON.stringify(l));return true}catch{return false}}
+// Every change goes through commitLib: save first, then show. commit() changes the open shelf.
+function commitLib(next,msg,undoable){
+  const before=lib;if(!store(next)){say('That didn\'t save. This browser is blocking storage or it\'s full.',1);return false}
+  useLib(next);say(msg||'');prev=undoable?before:null;$('undo').hidden=!undoable;draw();return true}
+function commit(change,msg,undoable){const next=structuredClone(S);change(next);return commitLib({...lib,shelves:lib.shelves.map(s=>s.id===S.id?next:s)},msg,undoable)}
 
-const F=['title','status','group','weight','kind','manga','about','review','service','finished'],WT=['','Light','Medium','Heavy'];
-const MG={source:'Based on a manga',also:'Has a manga version',only:'Manga only, no anime yet',none:'No manga'};
-const unk=s=>!s.manga,UQ="Manga connection isn't confirmed";
-const isM=s=>s.kind==='manga'||s.manga==='only',KD=s=>isM(s)?'Manga':s.kind==='film'?'Film':'Series';
-const has=s=>['source','also','only'].includes(s.manga);
-const BOOK='<svg class="bk" viewBox="0 0 16 16" role="img" aria-label="Also a manga"><path d="M8 4C6.500 2.800 4 2.500 1.500 2.800v9.700C4 12.200 6.500 12.500 8 13.700c1.500-1.200 4-1.500 6.500-1.200V2.800C12 2.500 9.500 2.800 8 4zM8 4v9.700" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round"/></svg>';
-const ST={next:'Try next',now:'Watching now',done:'Watched'},SM={next:'To read',now:'Reading now',done:'Read'},st=s=>(isM(s)?SM:ST)[s.status]||'';
-const mg=s=>s.kind==='manga'&&has(s)&&s.manga!=='only'?"This is the manga; there's an anime too":MG[s.manga]||'Not confirmed';
+const WT=['','Light','Medium','Heavy'];
+const PATH={film:'M1.5 3h13v8.500h-13zM5.500 14h5',written:'M8 4C6.500 2.800 4 2.500 1.500 2.800v9.700C4 12.200 6.500 12.500 8 13.700c1.500-1.200 4-1.500 6.500-1.200V2.800C12 2.500 9.500 2.800 8 4zM8 4v9.700',game:'M4.600 4.200h6.800c2 0 3.200 1.600 3.500 3.500l.4 3c.2 1.900-1.900 2.600-3 1.200L10.900 10H5.100l-1.400 1.900c-1.100 1.400-3.200.7-3-1.200l.4-3c.3-1.900 1.500-3.500 3.500-3.500zM5.200 5.800v2.400M4 7h2.400M10.800 7h.1'};
+const icon=(k,l,c='')=>`<svg class="bk ${c}" viewBox="0 0 16 16" role="img" aria-label="${l}"><title>${l}</title><path d="${PATH[k]}" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+// Other versions: the ones ticked, plus any on this shelf with the same title or story world.
+const keys=s=>['t:'+s.title.toLowerCase(),...(s.world?['w:'+s.world.toLowerCase()]:[])];
+const twins=s=>shows.filter(x=>x.id!==s.id&&(x.title.toLowerCase()===s.title.toLowerCase()||s.world&&x.world.toLowerCase()===s.world.toLowerCase()));
+const others=s=>TYPES.map(x=>x[0]).filter(k=>k!==s.type&&(s.versions.includes(k)||keys(s).some(w=>TWIN.get(w)?.has(k))));
+const unk=s=>!s.alone&&!others(s).length,UQ="Other versions aren't confirmed";
+const vtext=s=>{const o=others(s);return (o.length?'Also a '+o.map(k=>TN[k].toLowerCase()).join(' and a '):s.alone?'No other versions':'Not confirmed')+(s.first?`. Started as a ${TN[s.first].toLowerCase()}`:'')};
+const ST={next:'Try next',now:'In progress',done:'Finished'},kind=s=>TN[s.type]+(s.format?': '+s.format:'');
 const tname=t=>TR[t]||'Heavy themes',hasT=(s,t)=>t==='heavy'?+s.weight===3:(s.traits||[]).includes(t);
 const RG=[7,3,5,6,1,2,4];let vw=0;
-const KS=['done','now','next','both','anime','manga'],tick=k=>$('k-'+k).checked,cat=s=>isM(s)?'manga':has(s)?'both':'anime';
-const BP='M8 4C6.5 2.8 4 2.5 1.5 2.8v9.7C4 12.2 6.5 12.5 8 13.7c1.5-1.2 4-1.5 6.5-1.2V2.8C12 2.5 9.5 2.8 8 4zM8 4v9.7';
-const cols=[['title','Title'],['status','Status'],['story','Story'],['art','Artwork'],['weight','Weight'],['group','Group'],['kind','Format'],['manga','Manga'],['service','Where'],['finished','Finished'],['about','Summary'],['review','Your review']];
-const rs=s=>+(s.ratingStory??s.rating)||0,ra=s=>+s.ratingArt||0;
+const KS=['done','now','next','film','written','game'],tick=k=>$('k-'+k).checked;
+const cols=[['title','Title'],['status','Status'],['story','Story'],['art','Artwork'],['weight','Weight'],['group','Group'],['kind','Type'],['world','Story world'],['versions','Also exists as'],['service','Where'],['finished','Date finished'],['about','Summary'],['review','Your review']];
+const rs=s=>+s.ratingStory||0,ra=s=>+s.ratingArt||0;
 const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
 const say=(t,bad)=>{$('undo').hidden=true;$('msg').textContent=t;$('msg').className='mute'+(bad?' bad':'')};
 const gname=id=>groups.find(g=>g.id===id)?.name||NG;
@@ -210,25 +240,27 @@ const picked=()=>Object.keys(TR).filter(k=>$('t-'+k)?.checked);
 const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'x';
 const chip=s=>{
   const extra=s.status==='done'?[['Story',rs(s)],['Art',ra(s)]].filter(x=>x[1]).map(([n,v])=>`<b aria-label="${n}: ${v} of 5 stars">${n} ★${v}</b>`).join(''):(s.service?`<small>${esc(s.service)}</small>`:'');
-  return `<button class="chip ${s.status==='done'?'':'next'} ${s.status==='now'?'now':''}" data-id="${esc(s.id)}"${unk(s)?` title="${esc(UQ)}"`:''}>${esc(s.title)}${has(s)?BOOK:unk(s)?`<span class="q" role="img" aria-label="${esc(UQ)}">?</span>`:''}${s.kind==='film'?'<small>film</small>':''}${isM(s)?`<small>${s.manga==='only'?'manga only':'manga'}</small>`:''}${extra}</button>`};
+  return `<button class="chip ${s.status==='done'?'':'next'} ${s.status==='now'?'now':''}" data-id="${esc(s.id)}"${unk(s)?` title="${esc(UQ)}"`:''}>${icon(s.type,TN[s.type],'own')}${esc(s.title)}${others(s).map(k=>icon(k,'Also a '+TN[k].toLowerCase())).join('')}${unk(s)?`<span class="q" role="img" aria-label="${esc(UQ)}">?</span>`:''}${s.format?`<small>${esc(s.format)}</small>`:''}${extra}</button>`};
 function draw(){
-  const foc=document.activeElement?.dataset?.id,q=$('find').value.trim().toLowerCase(),sv=$('svc').value.trim().toLowerCase();
+  const foc=document.activeElement?.dataset?.id,q=$('find').value.trim().toLowerCase(),sv=$('svc').value.trim().toLowerCase(),fv=$('fmt').value.trim().toLowerCase(),vv=$('ver').value;
   const names=[...new Set(shows.map(s=>s.service).filter(Boolean))].sort();
   $('svcs').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('fmts').innerHTML=[...new Set([...shows.map(s=>s.format).filter(Boolean),...FORMATS])].sort().map(n=>`<option value="${esc(n)}">`).join('');
+  $('worlds').innerHTML=[...new Set(shows.map(s=>s.world).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('');
   $('groups').innerHTML=groups.map(g=>`<option value="${esc(g.name)}">`).join('');
-  const hit=shows.filter(s=>tick(s.status)&&tick(cat(s))&&(!q||(s.title+' '+(s.about||'')+' '+(s.review||'')+' '+gname(s.group)).toLowerCase().includes(q))&&(!sv||(s.service||'').toLowerCase().includes(sv))&&(!$('fmt').value||({film:s.kind==='film',series:KD(s)==='Series',manga:isM(s)})[$('fmt').value]));
+  const hit=shows.filter(s=>tick(s.status)&&tick(s.type)&&(!q||(s.title+' '+s.world+' '+(s.about||'')+' '+(s.review||'')+' '+gname(s.group)).toLowerCase().includes(q))&&(!sv||(s.service||'').toLowerCase().includes(sv))&&(!fv||s.format.toLowerCase().includes(fv))&&(!vv||(vv==='has'?others(s).length>0:vv==='none'?!others(s).length&&!unk(s):vv==='unk'?unk(s):others(s).includes(vv))));
   $('shown').textContent=hit.length===shows.length?`Showing all ${shows.length}`:`Showing ${hit.length} of ${shows.length}`;$('all').disabled=hit.length===shows.length;
-  const by=k=>shows.filter(s=>s.status===k&&!isM(s)).length,mr=shows.filter(s=>isM(s)&&s.status==='done').length,mn=shows.filter(s=>isM(s)&&s.status==='now').length,mo=shows.filter(s=>isM(s)&&s.status==='next').length;
-  $('count').textContent=`${by('done')} watched, ${by('now')?by('now')+' watching now, ':''}${by('next')} to try${mr||mn||mo?`. Manga: ${mr} read, ${mn?mn+' reading now, ':''}${mo} to try`:''}`;
+  const by=k=>shows.filter(s=>s.status===k).length,ty=TYPES.map(([k,,one,many])=>{const n=shows.filter(s=>s.type===k).length;return n&&`${n} ${n===1?one:many}`}).filter(Boolean);
+  $('count').textContent=`${by('done')} finished, ${by('now')?by('now')+' in progress, ':''}${by('next')} to try${ty.length>1?'. '+ty.join(', '):''}`;
   const known=new Set(groups.map(g=>g.id)),rows=[...groups];
   if(shows.some(s=>!known.has(s.group)))rows.push({id:null,name:NG,note:''});
   $('chart').tBodies[0].innerHTML=rows.map(g=>{
     const m=hit.filter(s=>g.id?s.group===g.id:!known.has(s.group)).sort((a,b)=>(a.order??999)-(b.order??999)||a.title.localeCompare(b.title));
-    return m.length?`<tr><th scope="row">${esc(g.name)}<small>${esc(g.note)}</small></th><td data-l="You've watched or read">${m.filter(s=>s.status==='done').map(chip).join('')}</td><td data-l="Try next">${m.filter(s=>s.status!=='done').map(chip).join('')}</td></tr>`:''}).join('');
-  const [k,d]=sort,val=s=>k==='group'?gname(s.group):k==='status'?st(s):k==='manga'?mg(s):k==='kind'?KD(s):k==='story'?rs(s):k==='art'?ra(s):s[k]||'';
+    return m.length?`<tr><th scope="row">${esc(g.name)}<small>${esc(g.note)}</small></th><td data-l="Finished">${m.filter(s=>s.status==='done').map(chip).join('')}</td><td data-l="In progress and to try">${m.filter(s=>s.status!=='done').map(chip).join('')}</td></tr>`:''}).join('');
+  const [k,d]=sort,val=s=>k==='group'?gname(s.group):k==='status'?ST[s.status]:k==='versions'?vtext(s):k==='kind'?kind(s):k==='story'?rs(s):k==='art'?ra(s):s[k]||'';
   const l=[...hit].sort((a,b)=>{const x=val(a),y=val(b);if(!x!==!y)return x?-1:1;return (k==='story'||k==='art'||k==='weight'?x-y:String(x).localeCompare(String(y)))*d||a.title.localeCompare(b.title)});
   $('heads').innerHTML=cols.map(([c,n])=>`<th scope="col" aria-sort="${c===k?(d>0?'ascending':'descending'):'none'}"><button data-s="${c}">${n}${c===k?(d>0?' ↑':' ↓'):''}</button></th>`).join('');
-  $('list').tBodies[0].innerHTML=l.map(s=>`<tr><td><button data-id="${esc(s.id)}">${esc(s.title)}</button></td><td>${st(s)}</td><td class="st" data-l="Story"${rs(s)?` aria-label="Story: ${rs(s)} of 5 stars"`:""}>${stars(rs(s))}</td><td class="st" data-l="Artwork"${ra(s)?` aria-label="Artwork: ${ra(s)} of 5 stars"`:""}>${stars(ra(s))}</td><td>${WT[s.weight]||''}</td><td>${esc(gname(s.group))}</td><td>${KD(s)}</td><td>${mg(s)}</td><td>${esc(s.service)}</td><td>${esc(s.finished)}</td><td>${esc(s.about)}</td><td>${esc(s.review)}</td></tr>`).join('');
+  $('list').tBodies[0].innerHTML=l.map(s=>`<tr><td><button data-id="${esc(s.id)}">${esc(s.title)}</button></td><td>${ST[s.status]}</td><td class="st" data-l="Story"${rs(s)?` aria-label="Story: ${rs(s)} of 5 stars"`:""}>${stars(rs(s))}</td><td class="st" data-l="Artwork"${ra(s)?` aria-label="Artwork: ${ra(s)} of 5 stars"`:""}>${stars(ra(s))}</td><td>${WT[s.weight]||''}</td><td>${esc(gname(s.group))}</td><td>${esc(kind(s))}</td><td>${esc(s.world)}</td><td>${vtext(s)}</td><td>${esc(s.service)}</td><td>${esc(s.finished)}</td><td>${esc(s.about)}</td><td>${esc(s.review)}</td></tr>`).join('');
   $('venn').hidden=view!=='venn';if(view==='venn')venn(hit);$('vVenn').setAttribute('aria-pressed',view==='venn');
   $('chart').hidden=view!=='chart';$('list').hidden=view!=='list';$('key').hidden=view!=='chart';
   $('vChart').setAttribute('aria-pressed',view==='chart');$('vList').setAttribute('aria-pressed',view==='list');
@@ -267,7 +299,9 @@ function venn(hit){
       if(narrow){const on=C.filter((_,i)=>c>>i&1),off=C.filter((_,i)=>!(c>>i&1)),gx=(C[0][0]+C[1][0]+C[2][0])/3,gy=(C[0][1]+C[1][1]+C[2][1])/3;
         const ax=on.reduce((t,p)=>t+p[0],0)/on.length,ay=on.reduce((t,p)=>t+p[1],0)/on.length,k=on.length===1?1.75:on.length===2?2.9:1,x=gx+(ax-gx)*k,y=gy+(ay-gy)*k,w=only?a.length:a.filter(s=>s.status!=='next').length,n=a.length-w;
         return `<text class="n" x="${x}" y="${y+4}">${w}</text>`+(n?`<text x="${x}" y="${y+22}">+${n}</text>`:'')}
-      return pack(a.map(s=>({s,label:nm(s),w:tw(nm(s))+16+(has(s)?19:unk(s)?13:0)})),C,r,c,H).map(p=>`<g ${p.more?`data-more="${vi}"`:`data-id="${esc(p.s.id)}" class="${p.s.status==='next'?'nx':p.s.status==='now'?'nx nw':''}"`} tabindex="0" role="button"${p.s?` aria-label="${esc(p.s.title)}${unk(p.s)?', '+esc(UQ):has(p.s)?', '+esc(mg(p.s)):''}"`:''}><rect x="${p.x}" y="${p.y-11.5}" width="${p.w}" height="23" rx="6"/><text x="${p.x+(p.w-(p.s?has(p.s)?19:unk(p.s)?13:0:0))/2}" y="${p.y+4.500}">${esc(p.label)}</text>${p.s&&has(p.s)?`<path class="bkp" d="${BP}" transform="translate(${p.x+p.w-23} ${p.y-7.500}) scale(.94)"><title>${esc(mg(p.s))}</title></path>`:p.s&&unk(p.s)?`<text x="${p.x+p.w-12}" y="${p.y+4.500}" style="font-weight:700">?</text><title>${esc(UQ)}</title>`:''}</g>`).join('')}).join('');
+      const xw=s=>others(s).length*19+(unk(s)?13:0),ip=(k,x,y,l)=>`<path class="bkp" d="${PATH[k]}" transform="translate(${x} ${y-7.5}) scale(.94)"><title>${l}</title></path>`;
+      return pack(a.map(s=>({s,label:nm(s),w:tw(nm(s))+36+xw(s)})),C,r,c,H).map(p=>{const s=p.s;if(!s)return `<g data-more="${vi}" tabindex="0" role="button"><rect x="${p.x}" y="${p.y-11.5}" width="${p.w}" height="23" rx="6"/><text x="${p.x+p.w/2}" y="${p.y+4.5}">${esc(p.label)}</text></g>`;
+        const end=p.x+p.w-xw(s);return `<g data-id="${esc(s.id)}" class="${s.status==='next'?'nx':s.status==='now'?'nx nw':''}" tabindex="0" role="button" aria-label="${esc(s.title+', '+kind(s)+', '+vtext(s))}"><rect x="${p.x}" y="${p.y-11.5}" width="${p.w}" height="23" rx="6"/>${ip(s.type,p.x+7,p.y,TN[s.type])}<text x="${(p.x+27+end-8)/2}" y="${p.y+4.5}">${esc(p.label)}</text>${others(s).map((k,i)=>ip(k,end+i*19-4,p.y,'Also a '+TN[k].toLowerCase())).join('')}${unk(s)?`<text x="${p.x+p.w-12}" y="${p.y+4.5}" style="font-weight:700">?</text><title>${esc(UQ)}</title>`:''}</g>`}).join('')}).join('');
     const mid=g[7],ai=ts.indexOf('art'),need=7^(1<<ai),fit=ai<0?[]:next.filter(s=>(code(s)&need)===need);
     const list=`<dl>${RG.map(c=>g[c].length?`<dt>${esc(lab(c))}</dt><dd>${line(g[c])}</dd>`:'').join('')}</dl>`;
     const hx=narrow?0:r*.28;
@@ -278,14 +312,23 @@ ${narrow?list:`<details${opened[vi]?' open':''}><summary>See this as a list</sum
 <dl><dt>Outside all three</dt><dd>${line(g[0])}</dd>${ai<0||!next.length?'':`<dt>Would reach the middle if you like the artwork</dt><dd>${line(fit)}</dd>`}</dl></section>`}).join('');
 }
 const paint=()=>{for(const[k,l]of[['story','Story'],['art','Artwork']])$('stars-'+k).innerHTML=[1,2,3,4,5].map(n=>`<button type="button" id="s-${k}${n}" data-k="${k}" data-n="${n}" class="${n<=rate[k]?'on':''}" aria-pressed="${n===rate[k]}" aria-label="${l}: ${n} star${n>1?'s':''}">${n<=rate[k]?'★':'☆'}</button>`).join('')};
-function open(id){
-  const s=shows.find(x=>x.id===id)||{status:'next'};cur=id;arm=0;
-  $('dt').textContent=id?s.title:'Add a title';
-  for(const k of F)$(k).value=k==='group'?(groups.find(g=>g.id===s.group)?.name||''):s[k]||'';
+const typed=()=>{const ty=$('type').value,t=$('title').value.trim();
+  for(const[k]of TYPES){$('v-'+k).parentNode.hidden=k===ty;if(k===ty)$('v-'+k).checked=false}
+  const me={id:cur,title:t,type:ty,world:$('world').value.trim()},a=t||me.world?twins(me):[];$('cmp').hidden=!a.length;
+  const row=(n,x,y)=>`<tr><td>${esc(n)}</td><td class="st" aria-label="${x} of 5 stars">${stars(x)||'–'}</td><td class="st" aria-label="${y} of 5 stars">${stars(y)||'–'}</td></tr>`;
+  $('cmp').innerHTML=a.length?`<b>Compare them</b><table><thead><tr><th scope="col">Same story or world</th><th scope="col">Story</th><th scope="col">Artwork</th></tr></thead><tbody>${row('This one: '+kind({type:ty,format:$('format').value.trim()}),rate.story,rate.art)}${a.map(s=>row((s.title.toLowerCase()===t.toLowerCase()?'':s.title+' · ')+kind(s),rs(s),ra(s))).join('')}</tbody></table>`:''};
+function open(id,from){
+  const s=shows.find(x=>x.id===id)||{status:'next',type:shows.at(-1)?.type||'film',...from};cur=id;arm=0;
+  $('dt').textContent=id?s.title:from?'Add another version':'Add a title';
+  for(const k of ['title','type','format','world','status','weight','first','about','review','service','finished'])$(k).value=s[k]||'';
+  $('group').value=groups.find(g=>g.id===s.group)?.name||'';
   $('traits').innerHTML=Object.entries(TR).map(([k,n])=>`<label><input type="checkbox" id="t-${k}"${(s.traits||[]).includes(k)?' checked':''}>${esc(n)}</label>`).join('');
-  rate={story:rs(s),art:ra(s)};paint();$('ferr').textContent='';$('del').hidden=!id;$('del').textContent='Remove';
-  if(!$('dlg').open)$('dlg').showModal();
+  $('vers').innerHTML=TYPES.map(([k,n])=>`<label><input type="checkbox" id="v-${k}"${s.versions?.includes(k)?' checked':''}>${n}</label>`).join('')+`<label><input type="checkbox" id="v-alone"${s.alone?' checked':''}>No other versions</label>`;
+  rate={story:rs(s),art:ra(s)};paint();typed();$('ferr').textContent='';$('del').hidden=!id;$('del').textContent='Remove';
+  if(!$('dlg').open)$('dlg').showModal();if(from)$('format').focus();
 }
+$('type').onchange=typed;$('title').oninput=$('format').oninput=$('world').oninput=typed;
+$('vers').onchange=e=>{if(!e.target.checked)return;if(e.target.id==='v-alone')for(const[k]of TYPES)$('v-'+k).checked=false;else $('v-alone').checked=false};
 document.addEventListener('click',e=>{const v=e.target.closest('g[data-id]'),mo=e.target.closest('g[data-more]');if(v){open(v.dataset.id);return}if(mo){showMore(mo);return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.id)open(b.dataset.id);
   else if(b.dataset.s){sort=[b.dataset.s,sort[0]===b.dataset.s?-sort[1]:/^(story|art)$/.test(b.dataset.s)?-1:1];const c=b.dataset.s;draw();document.querySelector(`[data-s="${c}"]`).focus()}
@@ -294,65 +337,87 @@ $('add').onclick=()=>open(null);$('cancel').onclick=()=>$('dlg').close();
 $('vChart').onclick=()=>{view='chart';draw()};$('vList').onclick=()=>{view='list';draw()};
 $('vVenn').onclick=()=>{view='venn';draw()};
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('#venn g');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dataset.id?open(t.dataset.id):showMore(t)}});
+$('types').insertAdjacentHTML('beforeend',TYPES.map(([k,n])=>`<label><input type="checkbox" id="k-${k}" checked>${icon(k,'','own').replace('role="img" aria-label=""','aria-hidden="true"').replace('<title></title>','')}${n}</label>`).join(''));
+const topt=TYPES.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('type').innerHTML=$('nType').innerHTML=topt;$('first').innerHTML='<option value="">Not sure</option>'+topt;
 const vro=new ResizeObserver(()=>{if(view==='venn'&&Math.abs($('venn').clientWidth-vw)>8)draw()});vro.observe($('venn'));
-$('bkey').innerHTML=BOOK;for(const k of KS)$('k-'+k).onchange=draw;$('all').onclick=()=>{for(const k of KS)$('k-'+k).checked=true;$('find').value='';$('svc').value='';$('fmt').value='';draw();$('k-done').focus()};
-$('find').oninput=draw;$('svc').oninput=draw;$('fmt').onchange=draw;
+for(const k of KS)$('k-'+k).onchange=draw;$('all').onclick=()=>{for(const k of KS)$('k-'+k).checked=true;$('find').value='';$('svc').value=$('fmt').value=$('ver').value='';draw();$('k-done').focus()};
+$('find').oninput=draw;$('svc').oninput=draw;$('fmt').oninput=$('ver').onchange=draw;
 $('f').oninput=()=>$('ferr').textContent='';
-$('f').onsubmit=e=>{e.preventDefault();
-  const t=$('title').value.trim(),gn=$('group').value.trim();
-  if(!t){$('ferr').textContent='Enter a title first.';$('title').focus();return}
-  if(shows.some(s=>s.id!==cur&&s.title.toLowerCase()===t.toLowerCase())){$('ferr').textContent='That title is already on your shelf.';return}
+function save(){
+  const t=$('title').value.trim(),gn=$('group').value.trim(),type=$('type').value;
+  if(!t){$('ferr').textContent='Enter a title first.';$('title').focus();return null}
+  if(shows.some(s=>s.id!==cur&&s.type===type&&s.title.toLowerCase()===t.toLowerCase())){$('ferr').textContent=`That title is already on this shelf as a ${TN[type].toLowerCase()}. Choose another type to add a different version.`;$('type').focus();return null}
   let g=groups.find(x=>x.name.toLowerCase()===gn.toLowerCase());
-  const id=cur||nid(t),old=shows.find(s=>s.id===id);
-  const data={...old,id,title:t,status:$('status').value,ratingStory:rate.story,ratingArt:rate.art,weight:+$('weight').value||0,traits:picked(),kind:$('kind').value,manga:$('manga').value,about:$('about').value.trim(),review:$('review').value.trim(),service:$('service').value.trim(),finished:$('finished').value};
-  if(commit(d=>{if(gn&&gn!==NG&&!g){g={id:nid(gn),name:gn,note:''};d.groups.push(g)}data.group=g?.id||'';const i=d.titles.findIndex(s=>s.id===id);i<0?d.titles.push(data):d.titles[i]=data},'Saved '+t+'.'))$('dlg').close();else $('ferr').textContent="That didn't save. This browser is blocking storage or it's full."};
+  const id=cur||nid(t),old=shows.find(s=>s.id===id),versions=TYPES.map(x=>x[0]).filter(k=>k!==type&&$('v-'+k).checked);
+  const data={short:'',...old,id,title:t,type,format:$('format').value.trim(),world:$('world').value.trim(),versions,alone:!versions.length&&$('v-alone').checked,first:$('first').value,status:$('status').value,ratingStory:rate.story,ratingArt:rate.art,weight:+$('weight').value||0,traits:picked(),about:$('about').value.trim(),review:$('review').value.trim(),service:$('service').value.trim(),finished:$('finished').value};
+  if(old&&old.title!==t)data.short='';
+  if(commit(d=>{if(gn&&gn!==NG&&!g){g={id:nid(gn),name:gn,note:''};d.groups.push(g)}data.group=g?.id||'';const i=d.titles.findIndex(s=>s.id===id);i<0?d.titles.push(data):d.titles[i]=data},'Saved '+t+'.'))return data;
+  $('ferr').textContent="That didn't save. This browser is blocking storage or it's full.";return null}
+$('f').onsubmit=e=>{e.preventDefault();if(save())$('dlg').close()};
+$('another').onclick=()=>{const s=save();if(!s)return;const used=[s.type,...twins(s).filter(x=>x.title.toLowerCase()===s.title.toLowerCase()).map(x=>x.type)],type=TYPES.map(x=>x[0]).find(k=>!used.includes(k));
+  if(!type){$('ferr').textContent='Saved. This story is already on your shelf in all three types.';return}
+  open(null,{title:s.title,world:s.world,type,group:s.group,weight:s.weight,traits:s.traits.filter(k=>k!=='art'),first:s.first,about:s.about,versions:[s.type]});$('dlg').scrollTop=0};
 $('del').onclick=()=>{if(!arm){arm=1;$('del').textContent='Remove for good?';return}
   const t=$('title').value;commit(d=>{d.titles=d.titles.filter(s=>s.id!==cur)},'Removed '+t+'.',1);$('dlg').close()};
-$('undo').onclick=()=>{const p=prev;if(p&&store(p)){use(p);prev=null;say('Undone.');draw()}};
+$('undo').onclick=()=>{const p=prev;if(p&&store(p)){useLib(p);prev=null;say('Undone.');draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b)b.closest('dialog').close()});
 // ---- First run, sample, backup
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const welcome=()=>{$('nErr').textContent='';$('nName').value='My anime and manga shelf';$('nFav').value='';$('dNew').showModal()};
+const welcome=add=>{adding=!!add;$('hNew').textContent=add?'Start another shelf':'Welcome to Story & Art';$('nIntro').hidden=$('nSample').hidden=$('nRes').hidden=!!add;$('nNo').hidden=!add;$('nErr').textContent='';$('nName').value=$('nAbout').value=$('nFav').value='';$('nType').value='film';$('dNew').showModal()};
+// Puts a new shelf in place of the empty one on a first visit, or beside the others.
+const place=(s,msg)=>commitLib({...lib,current:s.id,shelves:adding?[...lib.shelves,s]:lib.shelves.map(x=>x.id===S.id?s:x)},msg);
+$('newShelf').onclick=()=>welcome(true);
+$('shelf').onchange=()=>{const id=$('shelf').value;if(!commitLib({...lib,current:id},''))$('shelf').value=S.id};
+const renaming=on=>{$('ren').hidden=!on;$('name').hidden=on;if(on){$('renName').value=S.name;$('renName').focus();$('renName').select()}else $('rename').focus()};
+$('rename').onclick=()=>renaming(true);$('renNo').onclick=()=>renaming(false);$('renName').onkeydown=e=>{if(e.key==='Escape')renaming(false)};
+$('ren').onsubmit=e=>{e.preventDefault();const n=clip($('renName').value,60);if(!n){say('Enter a name first.',1);return}if(commit(d=>{d.name=n},`Renamed to ${n}.`,1))renaming(false)};
 $('nGo').onclick=()=>{
-  const s=starter(),seen=new Set();s.name=clip($('nName').value,60)||s.name;
-  for(const line of $('nFav').value.split('\n')){const t=clip(line,200),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);s.titles.push({title:t,status:'done'})}}
+  const s=starter(),seen=new Set();s.name=clip($('nName').value,60)||s.name;s.about=clip($('nAbout').value,200);
+  for(const line of $('nFav').value.split('\n')){const t=clip(line,200),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);s.titles.push({title:t,status:'done',type:$('nType').value})}}
   const n=s.titles.length;
-  if(!commit(d=>Object.assign(d,clean(s)),n?`Added ${n} ${n===1?'favorite':'favorites'}. Click one to rate it, or press Ask an AI to sort them into groups.`:'Your shelf is ready.')){$('nErr').textContent='This browser is blocking storage, so your shelf can\'t be saved here.';return}
+  if(!place(cleanShelf(s),n?`Added ${n} ${n===1?'favorite':'favorites'}. Click one to rate it, or press Ask an AI to sort them into groups.`:'Your shelf is ready.')){$('nErr').textContent='This browser is blocking storage, so your shelf can\'t be saved here.';return}
   $('dNew').close();navigator.storage?.persist?.().catch(()=>{})};
-$('nSample').onclick=()=>{commit(d=>Object.assign(d,clean({...starter(),name:'A sample shelf',sample:true,titles:SAMPLE})),'');$('dNew').close()};
-$('own').onclick=()=>{commit(d=>Object.assign(d,starter()),'');welcome()};
+$('nSample').onclick=()=>{place(cleanShelf({...starter(),name:'A sample shelf',sample:true,titles:SAMPLE}),'');$('dNew').close()};
+$('own').onclick=()=>{if(lib.shelves.length>1){const a=lib.shelves.filter(s=>s.id!==S.id);commitLib({...lib,current:a[0].id,shelves:a},'');welcome(true)}else{place(starter(),'');welcome()}};
 $('nRes').onclick=$('bRes').onclick=()=>{$('file').value='';$('file').click()};
-$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const err=$('dNew').open?$('nErr'):$('bErr');err.textContent='';
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const first=$('dNew').open,err=first?$('nErr'):$('bErr');err.textContent='';
   try{if(f.size>2e7)throw Error('That file is too big to be a Story & Art backup.');
     let j;try{j=JSON.parse(await f.text())}catch{throw Error('That file can\'t be read. Choose the .json file you saved from Story & Art.')}
-    const c=clean(j);if(!commit(d=>Object.assign(d,c),`Restored ${c.titles.length} titles from your backup.`,shows.length>0))throw Error('That didn\'t save. This browser is blocking storage or it\'s full.');
+    const c=clean(j),keep=first?[]:lib.shelves,ids=new Set(keep.map(s=>s.id)),names=new Set(keep.map(s=>s.name.toLowerCase()));
+    for(const s of c.shelves){const old=s.id;if(ids.has(s.id))s.id=nid('shelf');if(c.current===old)c.current=s.id;if(names.has(s.name.toLowerCase()))s.name=clip(s.name.slice(0,48)+' (restored)',60)}
+    const n=c.shelves.reduce((a,s)=>a+s.titles.length,0),k=c.shelves.length;
+    if(!commitLib({...c,shelves:[...keep,...c.shelves]},`Restored ${k===1?c.shelves[0].name:k+' shelves'}, with ${n} ${n===1?'title':'titles'}.`,!first))throw Error('That didn\'t save. This browser is blocking storage or it\'s full.');
     $('dNew').close();$('dBk').close()}catch(x){err.textContent=x.message}};
-$('oBk').onclick=()=>{$('bErr').textContent='';$('last').textContent=S.backedUp?'Last backup saved: '+S.backedUp:'You haven\'t saved a backup yet.';$('dBk').showModal()};
-$('bSave').onclick=()=>{commit(d=>{d.backedUp=today()},'Backup saved. Look for it in your downloads.');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`story-and-art-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('dBk').close()};
+$('oBk').onclick=()=>{$('bErr').textContent='';$('last').textContent=S.backedUp?`Last backup of ${S.name}: ${S.backedUp}`:`You haven't backed up ${S.name} yet.`;$('bAll').hidden=lib.shelves.length<2;$('bAll').textContent=`Save all ${lib.shelves.length} shelves`;$('dBk').showModal()};
+const backup=all=>{const day=today();commitLib({...lib,shelves:lib.shelves.map(s=>all||s.id===S.id?{...s,backedUp:day}:s)},'Backup saved. Look for it in your downloads.');
+  const out=all?lib:{...lib,shelves:[S]},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download=`story-and-art-backup-${all?'all-shelves':slug(S.name)}-${day}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('dBk').close()};
+$('bSave').onclick=()=>backup(false);$('bAll').onclick=()=>backup(true);
 // ---- Ask an AI
-const TASKS=[['suggest','Suggest titles I might like','Suggest 8 titles that aren\'t on my shelf and that I might like, going by my stars, reviews and groups. Mix anime and manga. In "reason", say which of my titles each one is like.'],
+const TASKS=[['suggest','Suggest titles I might like','Suggest 8 titles that aren\'t on my shelf and that I might like, going by my stars, reviews and groups. Mix types if my shelf does. In "reason", say which of my titles each one is like.'],
   ['sort','Sort my titles into groups and circles','Look at titles with no group, circles, weight or summary, and fill in those details. Use my existing groups where they fit. You may name a new group if several titles need one.'],
-  ['fill','Fill in missing details','For titles already on my shelf, fill in only what is missing: format, manga link, weight, circles and a one-sentence summary without spoilers.'],
+  ['fill','Fill in missing details','For titles already on my shelf, fill in only what is missing: format, other versions, weight, circles and a one-sentence summary without spoilers.'],
   ['own','Something else (describe it below)','Do what I ask in my note below.']];
 $('tasks').insertAdjacentHTML('beforeend',TASKS.map(([k,n],i)=>`<label class="ck"><input type="radio" name="task" value="${k}"${i?'':' checked'}><span>${n}</span></label>`).join(''));
 const WN=['','light','medium','heavy'],WV={light:1,medium:2,heavy:3};
 function prompt(){
   const task=TASKS.find(x=>x[0]===document.querySelector('[name=task]:checked').value)[2],note=$('aNote').value.trim(),rev=$('aRev').checked,drop=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v&&(!Array.isArray(v)||v.length)));
-  const list=shows.map(s=>JSON.stringify(drop({title:s.title,status:s.status,format:isM(s)?'manga':s.kind||'series',mangaLink:s.manga,group:groups.find(g=>g.id===s.group)?.name,weight:WN[s.weight],circles:(s.traits||[]).map(c=>TR[c]),storyStars:s.ratingStory,artStars:s.ratingArt,summary:s.about,where:s.service,review:rev?s.review:''}))).join('\n');
-  return `You're helping me with my anime and manga shelf.
+  const list=shows.map(s=>JSON.stringify(drop({title:s.title,type:s.type,format:s.format,storyWorld:s.world,status:s.status,alsoAs:others(s),onlyVersion:s.alone,cameFirst:s.first,group:groups.find(g=>g.id===s.group)?.name,weight:WN[s.weight],circles:s.traits.map(c=>TR[c]),storyStars:s.ratingStory,artStars:s.ratingArt,summary:s.about,where:s.service,review:rev?s.review:''}))).join('\n');
+  return `You're helping me with a shelf of stories I track, called ${JSON.stringify(S.name)}.${S.about?' It is for: '+S.about+'.':''} Titles can be films or shows, written works, or games.
 
 WHAT I'D LIKE
 ${task}${note?'\n\nMy note: '+note:''}
 
 HOW TO ANSWER
 Reply with one JSON code block and nothing else, in this shape:
-{"changes":[{"title":"","status":"next","format":"series","mangaLink":"source","group":"","weight":"light","circles":[],"summary":"","where":"","reason":""}]}
+{"changes":[{"title":"","type":"film","format":"","storyWorld":"","status":"next","alsoAs":[],"cameFirst":"","group":"","weight":"light","circles":[],"summary":"","where":"","reason":""}]}
 
-- One entry per title. To change a title I already have, spell it exactly as I do and include only the fields you're changing.
-- status: "next" (to try), "now" (in progress) or "done". Only for titles that are new to my shelf.
-- format: "series", "film" or "manga" (use "manga" when the entry is the manga itself).
-- mangaLink: "source" (based on a manga), "also" (a manga version came later), "only" (manga with no anime) or "none". Leave it out if you aren't sure.
+- One entry per version of a story. To change one I already have, use its exact title and type, and include only the fields you're changing.
+- type: "film" (a film or show), "written" (a book, comic, manga or other written work) or "game".
+- format: a short name such as "TV series", "Anime series", "Film", "Novel", "Manga", "Graphic novel" or "Role-playing game".
+- status: "next" (to try), "now" (in progress) or "done". Only for entries that are new to my shelf.
+- storyWorld: the shared world or series, when a story spans several titles or types (for example, a TV show set in the world of a game). Spell it the same way for every title in it.
+- alsoAs: other types this story or its world exists in, using the type names above. Use [] only if you're sure there are none, and leave it out if you aren't sure.
+- cameFirst: the type the story or world started as, if you're sure.
 - weight: "light", "medium" or "heavy", for how emotionally heavy it is.
 - circles: only from this list: ${JSON.stringify(S.circles.map(c=>c.name))}
 - summary: one sentence, no spoilers. Mention strong violence, sexual content or other upsetting themes.
@@ -382,31 +447,33 @@ function readAnswer(txt){
 function planFrom(a){
   const out=[],seen=new Set();let more=0;
   for(const c of a.slice(0,300)){
-    const t=clip(c?.title,200),k=t.toLowerCase();if(!t||seen.has(k))continue;seen.add(k);
-    const old=shows.find(s=>s.title.toLowerCase()===k),n={},say=[],low=v=>clip(v,30).toLowerCase();
+    const t=clip(c?.title,200),want=one(clip(c?.type,20).toLowerCase(),TYPES.map(x=>x[0])),same=shows.filter(s=>s.title.toLowerCase()===t.toLowerCase()),type=want||same[0]?.type||'film',k=type+'|'+t.toLowerCase();if(!t||seen.has(k))continue;seen.add(k);
+    const old=same.find(s=>s.type===type),n={},say=[],low=v=>clip(v,30).toLowerCase();
     const set=(f,v,l,from,to)=>{if(v===''||v===(old?.[f]??''))return;n[f]=v;say.push(old&&from?`${l}: ${from} → ${to}`:`${l}: ${to}`)};
-    if(!old){n.status=one(low(c.status),['next','now','done'])||'next'}
-    const f=low(c.format);if(['series','film','manga'].includes(f)){const v=f==='series'?'':f;if(v!==(old?.kind||'')){n.kind=v;say.push('Format: '+f)}else if(!old)say.push('Format: '+f)}
-    const ml=one(low(c.mangaLink),['source','also','only','none']);set('manga',ml,'Manga',MG[old?.manga],MG[ml]);
+    if(!old){n.status=one(low(c.status),['next','now','done'])||'next';n.type=type;say.push('Type: '+TN[type])}
+    const fm=clip(c.format,40);set('format',fm,'Format',old?.format,fm);const wd=clip(c.storyWorld,60);set('world',wd,'Story world',old?.world,wd);
+    if(Array.isArray(c.alsoAs)){const v=TYPES.map(x=>x[0]).filter(x=>x!==type&&c.alsoAs.some(y=>low(y)===x));
+      if(v.length?v.join()!==(old?.versions||[]).join():!old?.alone&&!old?.versions.length){n.versions=v;n.alone=!v.length;say.push('Also exists as: '+(v.map(x=>TN[x]).join(', ')||'none'))}}
+    const cf=one(low(c.cameFirst),TYPES.map(x=>x[0]));set('first',cf,'Started as',TN[old?.first],TN[cf]);
     const w=WV[low(c.weight)]||'';set('weight',w,'Weight',WT[old?.weight],WT[w]);
     const g=clip(c.group,60);if(g&&g!==NG){const now=groups.find(x=>x.id===old?.group)?.name||'';if(now.toLowerCase()!==g.toLowerCase()){n.groupName=g;say.push((old&&now?`Group: ${now} → ${g}`:'Group: '+g)+(groups.some(x=>x.name.toLowerCase()===g.toLowerCase())?'':' (new group)'))}}
     if(Array.isArray(c.circles)){const ids=[...new Set(c.circles.map(x=>S.circles.find(y=>y.name.toLowerCase()===clip(x,60).toLowerCase())?.id).filter(Boolean))];if(ids.length&&[...ids].sort().join()!==[...(old?.traits||[])].sort().join()){n.traits=ids;say.push('Circles: '+ids.map(x=>TR[x]).join(', '))}}
     const ab=clip(c.summary,2000);set('about',ab,'Summary','',ab);const sv=clip(c.where,100);set('service',sv,'Where',old?.service,sv);
     if(old&&!Object.keys(n).length){more++;continue}
-    out.push({t:old?.title||t,id:old?.id,n,say,why:clip(c.reason,400)})}
+    out.push({t:old?.title||t,type,id:old?.id,n,say,why:clip(c.reason,400)})}
   return [out,more]}
 $('aCheck').onclick=()=>{resetAi();const txt=$('aIn').value.trim();
   if(!txt){$('aErr').textContent='Paste the AI\'s answer first.';$('aIn').focus();return}
   const a=readAnswer(txt);if(!a){$('aErr').textContent='That answer isn\'t in the right format. Ask your AI: "Please send that again as one complete JSON code block."';return}
   const [p,same]=planFrom(a);plan=p;if(!p.length){$('aErr').textContent=same?'Your shelf already has everything in that answer.':'There were no titles in that answer.';return}
-  $('aList').innerHTML=p.map((x,i)=>`<label class="ck"><input type="checkbox" data-p="${i}" checked><span><b>${esc(x.t)}</b> ${x.id?'(change)':`(new: ${({next:'to try',now:'in progress',done:'watched or read'})[x.n.status]})`}${x.why?`<small><i>${esc(x.why)}</i></small>`:''}${x.say.map(y=>`<small>${esc(y)}</small>`).join('')}</span></label>`).join('');
+  $('aList').innerHTML=p.map((x,i)=>`<label class="ck"><input type="checkbox" data-p="${i}" checked><span><b>${esc(x.t)}</b> ${x.id?`(change to the ${TN[x.type].toLowerCase()})`:`(new: ${({next:'to try',now:'in progress',done:'finished'})[x.n.status]})`}${x.why?`<small><i>${esc(x.why)}</i></small>`:''}${x.say.map(y=>`<small>${esc(y)}</small>`).join('')}</span></label>`).join('');
   $('aOut').hidden=false;tally();$('aOut').scrollIntoView({block:'start'})};
 const chosen=()=>[...document.querySelectorAll('[data-p]:checked')].map(b=>plan[+b.dataset.p]);
 const tally=()=>{const n=chosen().length;$('aApply').hidden=!plan.length;$('aApply').disabled=!n;$('aApply').textContent=n?`Keep ${n} of ${plan.length}`:'Tick what you want to keep'};
 $('aList').onchange=tally;
 $('aApply').onclick=()=>{const p=chosen(),add=p.filter(x=>!x.id).length,ch=p.length-add;
   const ok=commit(d=>{for(const x of p){const {groupName,...n}=x.n;if(groupName){let g=d.groups.find(y=>y.name.toLowerCase()===groupName.toLowerCase());if(!g)d.groups.push(g={id:nid(groupName),name:groupName,note:''});n.group=g.id}
-    const s=d.titles.find(y=>y.id===x.id);s?Object.assign(s,n):d.titles.push({title:x.t,...n,id:nid(x.t)})}Object.assign(d,clean(d))},[add&&`Added ${add}`,ch&&`changed ${ch}`].filter(Boolean).join(', ').replace(/^c/,'C')+'.',1);
+    const s=d.titles.find(y=>y.id===x.id);s?Object.assign(s,n):d.titles.push({title:x.t,...n,id:nid(x.t)})}Object.assign(d,cleanShelf(d))},[add&&`Added ${add}`,ch&&`changed ${ch}`].filter(Boolean).join(', ').replace(/^c/,'C')+'.',1);
   if(ok)$('dAi').close();else $('aErr').textContent='That didn\'t save. This browser is blocking storage or it\'s full.'};
 // ---- Customize
 let D;
@@ -416,7 +483,7 @@ function paintSet(){
   const opt=v=>`<option value="">Choose a circle</option>`+[...D.circles,{id:'heavy',name:'Heavy themes'}].map(c=>`<option value="${c.id}"${c.id===v?' selected':''}>${esc(c.name||'Unnamed')}</option>`).join('');
   $('sD').innerHTML=D.diagrams.map((d,i)=>`<div class="dg"><div class="er" style="margin:0"><input data-k="d" data-i="${i}" data-f="title" value="${esc(d.title)}" maxlength="60" aria-label="Diagram ${i+1} title"><button type="button" data-ed="d-" data-i="${i}" aria-label="Remove diagram ${i+1}">✕</button></div>${[0,1,2].map(j=>`<select data-i="${i}" data-j="${j}" aria-label="Diagram ${i+1}, circle ${j+1}">${opt(d.circles[j])}</select>`).join('')}</div>`).join('')}
 let wipe=0;
-$('oSet').onclick=()=>{D=structuredClone(S);wipe=0;$('sWipe').textContent='Erase this shelf';$('sErr').textContent='';$('sName').value=S.name;paintSet();$('dSet').showModal()};
+$('oSet').onclick=()=>{D=structuredClone(S);wipe=0;$('sWipe').textContent='Remove this shelf';$('sAbout').value=S.about;$('sErr').textContent='';$('sName').value=S.name;paintSet();$('dSet').showModal()};
 $('dSet').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;$('sErr').textContent='';if(t.dataset.f)({g:D.groups,c:D.circles,d:D.diagrams})[t.dataset.k][i][t.dataset.f]=t.value;else if(t.dataset.j)D.diagrams[i].circles[+t.dataset.j]=t.value});
 $('dSet').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;const a=b.dataset.ed,i=+b.dataset.i,L={g:D.groups,c:D.circles,d:D.diagrams}[a[0]];let f='';
   if(a==='g+')L.push({id:nid('group'),name:'',note:''}),f='#sG .er:last-child input';if(a==='c+')L.push({id:nid('circle'),name:''}),f='#sC .er:last-child input';if(a==='d+'){if(L.length>7){$('sErr').textContent='Eight diagrams is the most a shelf can have.';return}L.push({title:'',circles:['','','']});f='#sD .dg:last-child input'}
@@ -425,35 +492,37 @@ $('sSave').onclick=()=>{const bad=m=>{$('sErr').textContent=m},dup=a=>new Set(a.
   D.groups=D.groups.filter(g=>g.name.trim());D.circles=D.circles.filter(c=>c.name.trim());const ids=new Set([...D.circles.map(c=>c.id),'heavy']);
   if(dup(D.groups)){paintSet();return bad('Two groups have the same name.')}if(dup(D.circles)){paintSet();return bad('Two circles have the same name.')}
   for(const d of D.diagrams){const n=d.title.trim()||'your new diagram';if(!d.title.trim()||d.circles.some(c=>!ids.has(c))||new Set(d.circles).size<3){paintSet();return bad(`Give ${n} a title and three different circles, or remove it.`)}}
-  D.name=$('sName').value;const c=clean(D);if(commit(d=>Object.assign(d,c),'Saved your changes.',1))$('dSet').close();else bad('That didn\'t save. This browser is blocking storage or it\'s full.')};
-$('sWipe').onclick=()=>{if(!wipe){wipe=1;$('sWipe').textContent='Erase everything for good?';return}
-  if(commit(d=>Object.assign(d,starter()),'')){try{localStorage.removeItem(KEY)}catch{}$('dSet').close();welcome()}};
-$('dNew').addEventListener('cancel',e=>{if(!localStorageHas())store(S)});
-const localStorageHas=()=>{try{return !!localStorage.getItem(KEY)}catch{return false}};
+  D.name=$('sName').value;D.about=$('sAbout').value;const c=cleanShelf(D);if(commit(d=>Object.assign(d,c),'Saved your changes.',1))$('dSet').close();else bad('That didn\'t save. This browser is blocking storage or it\'s full.')};
+$('sWipe').onclick=()=>{const rest=lib.shelves.filter(s=>s.id!==S.id);
+  if(!wipe){wipe=1;$('sWipe').textContent=`Remove it and its ${shows.length} ${shows.length===1?'title':'titles'}?`;return}
+  if(rest.length){if(commitLib({...lib,current:rest[0].id,shelves:rest},`Removed ${S.name}.`,1))$('dSet').close();return}
+  adding=false;if(place(starter(),'')){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-v1')}catch{}$('dSet').close();welcome()}};
 // Made-up titles, so the sample doesn't depend on any real series.
-const SAMPLE=[['Tofu Shop Time Machine','done','comedy','','also',1,5,3,'funny,family','A family tofu shop keeps delivering to the wrong century.','The delivery scooter deserves its own series.','Streamly'],
-['My Landlord Is a Thunder God','done','comedy','manga','source',1,4,4,'funny,magic,family','Rent is due, and so is the storm.','',''],
-['Captain Umbrella Saves Tuesday','next','comedy','','none',1,0,0,'funny,fights','A hero whose powers only work in light rain.','','Streamly'],
-['The Lighthouse Keeps a Cat','done','quiet','film','none',2,5,5,'moving,outsider,art','A retired sailor and a stray cat share one long winter.','I still think about the ending.',''],
-['Seventeen Quiet Letters','next','quiet','manga','only',3,0,0,'moving,outsider','A postal worker delivers letters that arrived too late.','','PageTurner'],
-['Paper Crane Protocol','done','mystery','','source',3,4,5,'puzzle,fights,art','Two rival codebreakers leave each other clues in folded paper.','The artwork in the final case is stunning.','Streamly'],
-['Midnight Locker Nine','now','mystery','','also',2,0,0,'puzzle,funny,magic','Something new appears in the same school locker every night.','','ToonHarbor'],
-['Ink Below the Ice','next','mystery','manga','only',3,0,0,'puzzle,moving,magic','A mapmaker finds drawings of herself under a frozen lake.','','PageTurner'],
-['Ramen Knight Zero','done','adventure','','source',2,3,4,'funny,moving,fights,outsider','A disgraced knight fights for the perfect broth.','','ToonHarbor'],
-['The Clockmaker\'s Fox','next','adventure','','source',2,0,0,'magic,fights,moving,outsider,family','A fox spirit winds the clock that keeps winter away.','','Streamly'],
-['Team Seaweed!','now','family','','source',1,4,3,'funny,moving,family','The worst swim club in the prefecture refuses to quit.','','Streamly'],
-['Gravity Club After School','next','family','','',1,0,0,'funny,family','Five students float for one hour a day and tell nobody.','',''],
-['Two Umbrellas, One Bus Stop','done','romance','manga','source',1,5,4,'funny,moving','They\'ve waited for the same bus for a year without speaking.','Slow in the best way.',''],
-['Promise Me a Comet','next','romance','film','also',2,0,0,'moving,magic','Childhood friends agree to meet when the comet returns.','','ToonHarbor']]
-.map(([title,status,group,kind,manga,weight,ratingStory,ratingArt,tr,about,review,service])=>({title,status,group,kind,manga,weight,ratingStory,ratingArt,traits:tr.split(','),about,review,service}));
+const SAMPLE=[['Tofu Shop Time Machine','film','Anime series','written','film','done','comedy',1,5,3,'funny,family','A family tofu shop keeps delivering to the wrong century.','The delivery scooter deserves its own series.','Streamly'],
+['My Landlord Is a Thunder God','written','Manga','film','written','done','comedy',1,4,4,'funny,magic,family','Rent is due, and so is the storm.','',''],
+['Captain Umbrella Saves Tuesday','film','Film','none','','next','comedy',1,0,0,'funny,fights','A hero whose powers only work in light rain.','','Streamly'],
+['The Lighthouse Keeps a Cat','film','Film','none','','done','quiet',2,5,5,'moving,outsider,art','A retired sailor and a stray cat share one long winter.','I still think about the ending.',''],
+['Seventeen Quiet Letters','written','Novel','none','','next','quiet',3,0,0,'moving,outsider','A postal worker delivers letters that arrived too late.','','PageTurner'],
+['Paper Crane Protocol','written','Novel','','written','done','mystery',3,5,0,'puzzle,fights','Two rival codebreakers leave each other clues in folded paper.','The original, and still the best telling.','PageTurner'],
+['Paper Crane Protocol','film','TV series','','written','done','mystery',3,4,5,'puzzle,fights,art','Two rival codebreakers leave each other clues in folded paper.','The artwork in the final case is stunning.','Streamly'],
+['Paper Crane Protocol','game','Adventure game','','written','next','mystery',2,0,0,'puzzle','Fold, hide and solve the clues yourself.','','PixelPort'],
+['Ramen Knight: Broth of War','film','TV series','','game','now','adventure',2,0,0,'fights,family','New heroes search for a lost recipe, years after the game.','','Streamly'],
+['Midnight Locker Nine','film','TV series','written','','now','mystery',2,0,0,'puzzle,funny,magic','Something new appears in the same school locker every night.','','ToonHarbor'],
+['Ramen Knight Zero','game','Role-playing game','film','game','done','adventure',2,3,4,'funny,moving,fights,outsider','A disgraced knight fights for the perfect broth.','','PixelPort'],
+['The Clockmaker\'s Fox','written','Graphic novel','film,game','written','next','adventure',2,0,0,'magic,fights,moving,outsider,family','A fox spirit winds the clock that keeps winter away.','','PageTurner'],
+['Team Seaweed!','film','Anime series','written','written','now','family',1,4,3,'funny,moving,family','The worst swim club in the region refuses to quit.','','Streamly'],
+['Gravity Club After School','game','Visual novel','','','next','family',1,0,0,'funny,family','Five students float for one hour a day and tell nobody.','',''],
+['Two Umbrellas, One Bus Stop','written','Manga','film','written','done','romance',1,5,4,'funny,moving','They\'ve waited for the same bus for a year without speaking.','Slow in the best way.',''],
+['Promise Me a Comet','film','Film','written','film','next','romance',2,0,0,'moving,magic','Childhood friends agree to meet when the comet returns.','','ToonHarbor']]
+.map(([title,type,format,v,first,status,group,weight,ratingStory,ratingArt,tr,about,review,service])=>({title,type,format,versions:v.split(','),alone:v==='none',first,status,group,weight,ratingStory,ratingArt,traits:tr.split(','),about,review,service,world:title.startsWith('Ramen Knight')?'Ramen Knight':''}));
 // ---- Start
-{let raw=null,bad=false;
+{let raw=null,bad=false,l=null;
   try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch{mem=true}
-  let s=null;if(raw)try{s=clean(JSON.parse(raw))}catch{bad=true;try{localStorage.setItem(KEY+'-damaged',raw)}catch{}}
-  use(s||starter());draw();
-  if(bad)say('Your saved shelf couldn\'t be read, so a fresh one was started. Restore a backup if you have one.',1);
+  if(raw)try{const d=JSON.parse(raw);l=clean(d);if(d.version===1){localStorage.setItem(KEY+'-v1',raw);store(l)}}catch{if(!l){bad=true;try{localStorage.setItem(KEY+'-damaged',raw)}catch{}}}
+  const s=starter();useLib(l||{app:KEY,version:2,current:s.id,shelves:[s]});draw();
+  if(bad)say('Your saved shelves couldn\'t be read, so a fresh one was started. Restore a backup if you have one.',1);
   else if(mem)say('This browser is blocking storage, so changes will be lost when you close the page. Save a backup before you go.',1);
-  if(!s){const m=$('msg').className.includes('bad')?$('msg').textContent:'';welcome();$('nErr').textContent=m}
-  addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{use(clean(JSON.parse(e.newValue)));prev=null;say('Updated from another tab.');draw()}catch{}})}
+  if(!l){const m=$('msg').className.includes('bad')?$('msg').textContent:'';welcome();$('nErr').textContent=m}
+  addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{const n=clean(JSON.parse(e.newValue));if(n.shelves.some(s=>s.id===S.id))n.current=S.id;useLib(n);prev=null;say('Updated from another tab.');draw()}catch{}})}
 }
 </script></body></html>

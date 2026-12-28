@@ -13,8 +13,12 @@ def check(name, ok, detail=""):
     if not ok:
         fails.append(name)
 
+def library(page):
+    return json.loads(page.evaluate("localStorage.getItem('story-and-art')") or '{"shelves":[]}')
+
 def shelf(page):
-    return json.loads(page.evaluate("localStorage.getItem('story-and-art')") or "{}")
+    lib = library(page)
+    return next((s for s in lib["shelves"] if s["id"] == lib["current"]), {})
 
 def title(page, name):
     return next((t for t in shelf(page).get("titles", []) if t["title"] == name), None)
@@ -34,7 +38,9 @@ def run(browser, width):
     check("welcome shows on first visit", page.is_visible("#dNew"))
     page.fill("#nName", "Test shelf")
     page.fill("#nFav", "Harbor of Paper Boats\n\nharbor of paper boats\n<img src=x onerror=alert(1)>")
+    page.select_option("#nType", "written")
     page.click("#nGo")
+    check("favorites take the chosen type", all(t["type"] == "written" for t in shelf(page)["titles"]))
     check("favorites added once each", len(shelf(page)["titles"]) == 2, shelf(page).get("titles"))
     check("markup in a title is shown as text", page.locator("#chart img").count() == 0 and page.locator("#chart button", has_text="<img").count() == 1)
     page.reload()
@@ -50,7 +56,28 @@ def run(browser, width):
     check("a title is required", "Enter a title" in page.inner_text("#ferr"))
     page.fill("#title", "HARBOR of paper boats"); page.click("#save")
     check("duplicates are refused", "already" in page.inner_text("#ferr"))
-    page.click("#cancel")
+    page.select_option("#type", "film"); page.fill("#format", "TV series")
+    check("versions are compared", "Harbor" not in page.inner_text("#cmp") and "★★★★★" in page.inner_text("#cmp"), page.inner_text("#cmp"))
+    page.click("#save")
+    both = [t for t in shelf(page)["titles"] if t["title"].lower() == "harbor of paper boats"]
+    check("same title allowed in another type", sorted(t["type"] for t in both) == ["film", "written"], both)
+    page.click("#chart button:has-text('HARBOR')"); page.click("#another")
+    check("another version starts as the missing type", page.input_value("#type") == "game" and page.input_value("#title").lower() == "harbor of paper boats" and page.input_value("#review") == "")
+    page.fill("#title", "Harbor Quest"); page.fill("#world", "Paper Boats"); page.click("#save")
+    page.click("#chart button:has-text('HARBOR')"); page.fill("#world", "paper boats")
+    check("a shared story world links different titles", "Harbor Quest" in page.inner_text("#cmp"))
+    page.click("#v-alone"); page.click("#v-game")
+    check("'no other versions' clears when one is ticked", not page.is_checked("#v-alone"))
+    page.click("#save")
+    page.select_option("#ver", "game")
+    check("filter by other versions", page.locator("#chart button").count() == 1, page.locator("#chart button").all_inner_texts())
+    page.click("#all"); page.uncheck("#k-film")
+    check("filter by type", page.locator("#chart button").count() == 3)
+    page.click("#all")
+    for n in ("HARBOR of paper boats", "Harbor Quest"):
+        page.click(f'#chart button[data-id="{title(page, n)["id"]}"]')
+        page.click("#del"); page.click("#del")
+    check("remove needs two presses", len(shelf(page)["titles"]) == 2)
 
     page.fill("#svc", "stream")
     check("type-to-filter by service", page.locator("#chart button").count() == 1)
@@ -74,9 +101,9 @@ def run(browser, width):
     page.fill("#aIn", "Sorry, I can't."); page.click("#aCheck")
     check("a bad answer is explained", "right format" in page.inner_text("#aErr"))
     answer = {"changes": [
-        {"title": "Harbor of Paper Boats", "weight": "heavy", "storyStars": 1, "ratingStory": 1, "review": "hacked", "status": "next", "circles": ["Tugs at the heart", "Not a circle"]},
-        {"title": "The Quiet Kiln", "format": "manga", "mangaLink": "only", "group": "Slow days", "weight": "light", "summary": "<b>x</b> pots", "ratingArt": 5, "review": "fake", "reason": "Like Harbor"},
-        {"title": "Unwanted Title", "format": "series"}]}
+        {"title": "Harbor of Paper Boats", "type": "written", "weight": "heavy", "storyStars": 1, "ratingStory": 1, "review": "hacked", "status": "next", "circles": ["Tugs at the heart", "Not a circle"]},
+        {"title": "The Quiet Kiln", "type": "game", "format": "Puzzle game", "alsoAs": ["written", "nonsense"], "storyWorld": "Kiln", "group": "Slow days", "weight": "light", "summary": "<b>x</b> pots", "ratingArt": 5, "review": "fake", "reason": "Like Harbor"},
+        {"title": "Unwanted Title", "type": "film"}]}
     page.fill("#aIn", "Here you go!\n```json\n" + json.dumps(answer) + "\n```\nEnjoy"); page.click("#aCheck")
     check("each change is listed", page.locator("#aList input").count() == 3)
     check("AI text can't add markup", page.locator("#aList small b").count() == 0)
@@ -87,6 +114,7 @@ def run(browser, width):
     check("AI can't touch stars, reviews or status", h["ratingStory"] == 5 and h["review"] == "PRIVATE-REVIEW" and h["status"] == "done", h)
     check("AI details applied", h["weight"] == 3 and h["traits"] == ["moving"], h)
     check("new title added without stars or review", k and k["ratingArt"] == 0 and k["review"] == "" and k["status"] == "next", k)
+    check("AI type, format and versions kept", k["type"] == "game" and k["format"] == "Puzzle game" and k["versions"] == ["written"] and k["world"] == "Kiln", k)
     check("unticked title left out", title(page, "Unwanted Title") is None)
     page.click("#undo")
     check("undo restores the shelf", shelf(page)["titles"] == before["titles"] and shelf(page)["groups"] == before["groups"])
@@ -96,7 +124,27 @@ def run(browser, width):
         page.click("#bSave")
     f = pathlib.Path(tempfile.mkdtemp()) / "backup.json"; d.value.save_as(f)
     saved = json.loads(f.read_text(encoding="utf-8"))
-    check("backup holds everything", len(saved["titles"]) == 2 and saved["app"] == "story-and-art")
+    check("backup holds everything", len(saved["shelves"]) == 1 and len(saved["shelves"][0]["titles"]) == 2 and saved["app"] == "story-and-art" and saved["version"] == 2)
+
+    page.click("#rename"); page.fill("#renName", "Boat stories"); page.press("#renName", "Enter")
+    check("rename is saved", shelf(page)["name"] == "Boat stories" and page.inner_text("#name") == "Boat stories" and page.title() == "Boat stories")
+    page.click("#rename"); page.fill("#renName", "  "); page.press("#renName", "Enter")
+    check("a blank name is refused", shelf(page)["name"] == "Boat stories"); page.click("#renNo")
+    page.click("#newShelf"); page.fill("#nName", "Space operas"); page.fill("#nAbout", "Big stories in space"); page.click("#nGo")
+    check("a second shelf starts empty", len(library(page)["shelves"]) == 2 and shelf(page)["name"] == "Space operas" and not shelf(page)["titles"])
+    page.click("#oAi"); check("AI is told what the shelf is for", "Big stories in space" in page.input_value("#prompt") and "Harbor" not in page.input_value("#prompt")); page.click("#dAi [data-close]")
+    page.click("#oBk"); page.set_input_files("#file", str(f)); page.wait_for_timeout(200)
+    check("restoring adds a shelf and keeps the others", len(library(page)["shelves"]) == 3 and shelf(page)["name"] == "Test shelf")
+    page.click("#undo"); check("a restore can be undone", len(library(page)["shelves"]) == 2)
+    page.click("#oBk")
+    with page.expect_download() as d:
+        page.click("#bAll")
+    everything = f.with_name("all.json"); d.value.save_as(everything)
+    check("all shelves can be saved at once", len(json.loads(everything.read_text(encoding="utf-8"))["shelves"]) == 2)
+    page.click("#oSet"); page.click("#sWipe"); page.click("#sWipe")
+    check("removing one shelf keeps the other", [s["name"] for s in library(page)["shelves"]] == ["Boat stories"])
+    page.click("#newShelf"); page.click("#nNo"); check("a new shelf can be cancelled", len(library(page)["shelves"]) == 1)
+    page.reload(); check("shelves survive a reload", page.inner_text("#name") == "Boat stories")
 
     page.click("#oSet")
     check("customize window fits", dfits("#dSet"))
@@ -127,6 +175,22 @@ def run(browser, width):
     check("no outside requests", not requests, requests)
     ctx.close()
 
+def upgrade(browser):
+    print("\n-- data from version 1")
+    old = {"app": "story-and-art", "version": 1, "name": "Old shelf", "groups": [{"id": "g", "name": "G"}], "circles": [{"id": "funny", "name": "Fun"}], "diagrams": [], "titles": [
+        {"id": "a", "title": "Show", "kind": "", "manga": "source", "status": "done", "ratingStory": 4, "review": "Kept", "group": "g", "traits": ["funny"]},
+        {"id": "b", "title": "Movie", "kind": "film", "manga": "none"}, {"id": "c", "title": "Book", "kind": "manga", "manga": "also"},
+        {"id": "d", "title": "Only", "kind": "", "manga": "only"}, {"id": "e", "title": "Unsure", "kind": "", "manga": ""}]}
+    ctx = browser.new_context(); page = ctx.new_page(); page.goto(APP)
+    page.evaluate("d=>localStorage.setItem('story-and-art',JSON.stringify(d))", old); page.reload()
+    got = {t["title"]: (t["type"], t["format"], t["versions"], t["alone"], t["first"]) for t in shelf(page)["titles"]}
+    check("titles converted", got == {"Show": ("film", "Anime series", ["written"], False, "written"), "Movie": ("film", "Anime film", [], True, ""),
+        "Book": ("written", "Manga", ["film"], False, "film"), "Only": ("written", "Manga", [], True, "written"), "Unsure": ("film", "Anime series", [], False, "")}, got)
+    s = title(page, "Show")
+    check("reviews, stars and groups kept", s["review"] == "Kept" and s["ratingStory"] == 4 and s["group"] == "g" and s["traits"] == ["funny"])
+    check("the old data is kept too", json.loads(page.evaluate("localStorage.getItem('story-and-art-v1')")) == old)
+    ctx.close()
+
 def blocked(browser):
     print("\n-- damaged data and blocked storage")
     ctx = browser.new_context(); page = ctx.new_page(); page.goto(APP)
@@ -152,6 +216,6 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for w in (1100, 760, 390):
         run(b, w)
-    blocked(b); site(b); b.close()
+    upgrade(b); blocked(b); site(b); b.close()
 print("\n" + (f"{len(fails)} failed: {fails}" if fails else "All checks passed."))
 sys.exit(bool(fails))
