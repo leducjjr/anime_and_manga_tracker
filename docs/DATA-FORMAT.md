@@ -44,6 +44,11 @@ Ids start with a letter and use only lowercase letters, digits and hyphens.
 | `about`, `review`, `service` | Text |
 | `finished` | `YYYY-MM-DD` or empty |
 
+## Shared files
+
+**Share** writes the same format plus `"shared": true`. Reviews and finish dates are empty unless the owner included
+them. A fresh list also has no stars, and every status is `next`.
+
 ## Version 1
 
 Version 1 held a single shelf of anime and manga at the top level of the file. It is converted when opened or

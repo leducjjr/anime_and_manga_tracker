@@ -33,7 +33,7 @@ button{cursor:pointer}button:hover{border-color:var(--ink)}
 <div class="row" id="shelfbar"><label class="row" style="font-size:14px;color:var(--mute)">Shelf <select id="shelf" style="max-width:260px"></select></label><button type="button" id="rename">Rename</button><button type="button" id="newShelf">New shelf</button></div>
 <header><div><h1 id="name"></h1>
 <form id="ren" hidden style="margin:0 0 6px"><div class="row"><input id="renName" maxlength="60" aria-label="Shelf name" style="width:auto;flex:1 1 240px"><button class="main">Save name</button><button type="button" id="renNo">Cancel</button></div></form>
-<p class="mute" id="count"></p></div><div class="row"><button type="button" id="oAi">Ask an AI</button><button type="button" id="oBk">Back up</button><button type="button" id="oSet">Customize</button><button class="main" id="add">Add a title</button></div></header>
+<p class="mute" id="count"></p></div><div class="row"><button type="button" id="oAi">Ask an AI</button><button type="button" id="oBk">Back up</button><button type="button" id="oShare">Share</button><button type="button" id="oSet">Customize</button><button class="main" id="add">Add a title</button></div></header>
 <p id="sample" class="note" hidden>You're looking at a sample with made-up titles. <button type="button" id="own">Start my own shelf</button></p>
 <div class="note" id="kept"><p><b id="keptWhere"></b> <span id="keptRisk"></span> <span id="keptLast"></span></p><button type="button" id="oData">Where your shelves are saved</button></div>
 <div class="tools">
@@ -137,13 +137,31 @@ dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);f
 <label>Name a few favorites, one per line (optional)<textarea id="nFav" rows="4" placeholder="Type the titles you'd tell a friend about"></textarea></label>
 <label>What are most of those?<select id="nType"></select></label>
 <p class="mute">You can change any of this later, and sort titles into groups yourself or with an AI's help.</p>
-<div class="row"><button type="button" class="main" id="nGo">Start this shelf</button><button type="button" id="nSample">Look at a sample</button><button type="button" id="nRes">Restore a backup</button><button type="button" id="nNo" data-close>Cancel</button></div>
+<div class="row"><button type="button" class="main" id="nGo">Start this shelf</button><button type="button" id="nSample">Look at a sample</button><button type="button" id="nRes">Open a backup or shared file</button><button type="button" id="nNo" data-close>Cancel</button></div>
 <p class="err" id="nErr" aria-live="polite"></p></div></dialog>
 <dialog id="dBk" aria-labelledby="hBk"><h2 id="hBk">Back up</h2><div class="stack">
-<p>Your shelves live in this browser. Clearing your browser's site data erases them, so save a copy now and then. A backup also moves a shelf to another device. Restoring one adds it beside the shelves you have.</p>
+<p>Your shelves live in this browser. Clearing your browser's site data erases them, so save a copy now and then. A backup also moves a shelf to another device. Restoring one adds it beside the shelves you have. To give shelves to a friend, use <b>Share</b> instead.</p>
 <p class="mute" id="last"></p>
 <div class="row"><button type="button" class="main" id="bSave">Save this shelf</button><button type="button" id="bAll"></button><button type="button" id="bRes">Restore from a file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
 <p class="err" id="bErr" aria-live="polite"></p></div></dialog>
+<dialog id="dShare" aria-labelledby="hShare"><h2 id="hShare" tabindex="-1" autofocus style="outline:0">Share your bookcase</h2><div class="stack">
+<p>Pack one or more shelves into a file for friends. They get their own copy, so nothing they change affects yours.</p>
+<fieldset><legend style="padding:0">Shelves to share</legend><div id="hList"></div></fieldset>
+<fieldset><legend style="padding:0">What should they get?</legend>
+<label class="ck"><input type="radio" name="hAs" value="mine" checked><span>My shelves, with my stars<small>Shows what you've finished and what you thought of it.</small></span></label>
+<label class="ck"><input type="radio" name="hAs" value="fresh"><span>A fresh list to try<small>Every title is set to Try next, with no stars, reviews or dates.</small></span></label></fieldset>
+<label class="ck"><input type="checkbox" id="hRev"><span>Include my reviews and the dates I finished<small>Left out unless you tick this. Shelf names, group notes and summaries are always included.</small></span></label>
+<label>Your name, to add to the shelf names (optional)<input id="hFrom" maxlength="20" autocomplete="off"></label>
+<div class="row"><button type="button" class="main" id="hSave">Save the file to share</button><span class="mute" id="hSaved" aria-live="polite"></span></div>
+<p class="err" id="hErr" aria-live="polite"></p>
+<h3>Then send it</h3>
+<p>Email or message the file, with this note:</p>
+<textarea id="hNote" rows="6" readonly aria-label="Note for your friends"></textarea>
+<div class="row"><button type="button" id="hCopy">Copy the note</button><span class="mute" id="hDone" aria-live="polite"></span></div>
+<h3>Got a file from a friend?</h3>
+<p>Opening it adds their shelves beside yours. Nothing of yours is replaced.</p>
+<div class="row"><button type="button" id="hOpen">Open a shared file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
+<p class="err" id="hOErr" aria-live="polite"></p></div></dialog>
 <dialog id="dData" aria-labelledby="hData"><h2 id="hData" tabindex="-1" autofocus style="outline:0">Where your shelves are saved</h2><div class="stack">
 <p>Your shelves are saved <b>only in this browser, on this device</b>. They aren't in the web page itself, and nothing is sent to a server, so nobody can recover them for you.</p>
 <h3>What erases them</h3>
@@ -396,20 +414,39 @@ $('nGo').onclick=()=>{
   $('dNew').close();navigator.storage?.persist?.().catch(()=>{})};
 $('nSample').onclick=()=>{place(cleanShelf({...starter(),name:'A sample shelf',sample:true,titles:SAMPLE}),'');$('dNew').close()};
 $('own').onclick=()=>{if(lib.shelves.length>1){const a=lib.shelves.filter(s=>s.id!==S.id);commitLib({...lib,current:a[0].id,shelves:a},'');welcome(true)}else{place(starter(),'');welcome()}};
-$('nRes').onclick=$('bRes').onclick=()=>{$('file').value='';$('file').click()};
-$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const first=$('dNew').open,err=first?$('nErr'):$('bErr');err.textContent='';
+$('nRes').onclick=$('bRes').onclick=$('hOpen').onclick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const first=$('dNew').open,err=first?$('nErr'):$('dShare').open?$('hOErr'):$('bErr');err.textContent='';
   try{if(f.size>2e7)throw Error('That file is too big to be a Story & Art backup.');
     let j;try{j=JSON.parse(await f.text())}catch{throw Error('That file can\'t be read. Choose the .json file you saved from Story & Art.')}
     const c=clean(j),keep=first?[]:lib.shelves,ids=new Set(keep.map(s=>s.id)),names=new Set(keep.map(s=>s.name.toLowerCase()));
-    for(const s of c.shelves){const old=s.id;if(ids.has(s.id))s.id=nid('shelf');if(c.current===old)c.current=s.id;if(names.has(s.name.toLowerCase()))s.name=clip(s.name.slice(0,48)+' (restored)',60)}
+    for(const s of c.shelves){const old=s.id;if(ids.has(s.id))s.id=nid('shelf');if(c.current===old)c.current=s.id;if(names.has(s.name.toLowerCase()))s.name=clip(s.name.slice(0,48)+(j.shared?' (shared)':' (restored)'),60)}
     const n=c.shelves.reduce((a,s)=>a+s.titles.length,0),k=c.shelves.length;
-    if(!commitLib({...c,shelves:[...keep,...c.shelves]},`Restored ${k===1?c.shelves[0].name:k+' shelves'}, with ${n} ${n===1?'title':'titles'}.`,!first))throw Error('That didn\'t save. This browser is blocking storage or it\'s full.');
-    $('dNew').close();$('dBk').close()}catch(x){err.textContent=x.message}};
+    if(!commitLib({...c,shelves:[...keep,...c.shelves]},`${j.shared?'Added':'Restored'} ${k===1?c.shelves[0].name:k+' shelves'}, with ${n} ${n===1?'title':'titles'}.`,!first))throw Error('That didn\'t save. This browser is blocking storage or it\'s full.');
+    $('dNew').close();$('dBk').close();$('dShare').close()}catch(x){err.textContent=x.message}};
 $('oBk').onclick=()=>{$('bErr').textContent='';$('last').textContent=S.backedUp?`Last backup of ${S.name}: ${S.backedUp}`:`You haven't backed up ${S.name} yet.`;$('bAll').hidden=lib.shelves.length<2;$('bAll').textContent=`Save all ${lib.shelves.length} shelves`;$('dBk').showModal()};
 $('oData').onclick=()=>$('dData').showModal();$('dBackup').onclick=()=>{$('dData').close();$('oBk').click()};
+const saveFile=(o,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
 const backup=all=>{const day=today();commitLib({...lib,shelves:lib.shelves.map(s=>all||s.id===S.id?{...s,backedUp:day}:s)},'Backup saved. Look for it in your downloads.');
-  const out=all?lib:{...lib,shelves:[S]},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download=`story-and-art-backup-${all?'all-shelves':slug(S.name)}-${day}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('dBk').close()};
+  saveFile(all?lib:{...lib,shelves:[S]},`story-and-art-backup-${all?'all-shelves':slug(S.name)}-${day}.json`);$('dBk').close()};
 $('bSave').onclick=()=>backup(false);$('bAll').onclick=()=>backup(true);
+// ---- Share
+const SITE='https://leducjjr.github.io/anime_and_manga_tracker/app.html';
+// Copies of the chosen shelves. Reviews and dates only go in when asked for, and a fresh list drops stars and progress too.
+function sharePack(){
+  const ids=[...document.querySelectorAll('#hList input:checked')].map(i=>i.value),fresh=document.querySelector('[name=hAs]:checked').value==='fresh',rev=!fresh&&$('hRev').checked,from=$('hFrom').value.trim();
+  const shelves=lib.shelves.filter(s=>ids.includes(s.id)).map(s=>({...s,backedUp:'',name:from?s.name.slice(0,59-from.length-8)+` (from ${from})`:s.name,
+    titles:s.titles.map(t=>({...t,...(rev?{}:{review:'',finished:''}),...(fresh?{status:'next',ratingStory:0,ratingArt:0}:{})}))}));
+  return {app:KEY,version:2,shared:true,current:shelves[0]?.id,shelves}}
+const paintShare=()=>{$('hRev').disabled=document.querySelector('[name=hAs]:checked').value==='fresh';$('hErr').textContent=$('hOErr').textContent=$('hSaved').textContent=''};
+$('dShare').addEventListener('change',paintShare);
+$('oShare').onclick=()=>{$('hList').innerHTML=lib.shelves.map(s=>`<label class="ck"><input type="checkbox" value="${esc(s.id)}"${s.id===S.id?' checked':''}><span>${esc(s.name)}<small>${s.titles.length} ${s.titles.length===1?'title':'titles'}</small></span></label>`).join('');
+  $('hRev').checked=false;document.querySelector('[name=hAs][value=mine]').checked=true;$('hDone').textContent='';
+  $('hNote').value=`I made you a bookcase of stories! To open it:\n1. Save the attached file.\n2. Go to ${/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE}\n3. New there? Choose "Open a backup or shared file". Already have shelves? Press Share, then "Open a shared file".\n4. Pick the file. It's free, with no account needed.`;
+  paintShare();$('dShare').showModal()};
+$('hSave').onclick=()=>{const o=sharePack(),k=o.shelves.length;if(!k){$('hErr').textContent='Tick at least one shelf to share.';$('hList').querySelector('input').focus();return}
+  saveFile(o,`story-and-art-shared-${k===1?slug(o.shelves[0].name):k+'-shelves'}.json`);$('hErr').textContent='';$('hSaved').textContent='Saved. Look for it in your downloads.'};
+$('hCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($('hNote').value);ok=true}catch{$('hNote').focus();$('hNote').select();try{ok=document.execCommand('copy')}catch{}}
+  $('hDone').textContent=ok?'Copied.':'Select the note above and copy it yourself.'};
 // ---- Ask an AI
 const TASKS=[['suggest','Suggest titles I might like','Suggest 8 titles that aren\'t on my shelf and that I might like, going by my stars, reviews and groups. Mix types if my shelf does. In "reason", say which of my titles each one is like.'],
   ['sort','Sort my titles into groups and circles','Look at titles with no group, circles, weight or summary, and fill in those details. Use my existing groups where they fit. You may name a new group if several titles need one.'],

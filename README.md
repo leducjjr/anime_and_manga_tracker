@@ -16,6 +16,7 @@ separately, compare versions of the same story, and find what to try next, with 
   that show, for example, what's funny *and* moving but has no big fights.
 - **Separate stars for story and artwork**, plus reviews, weight (light to heavy), and where to find it.
 - **Your own groups, circles and diagrams.** Press **Customize**.
+- **Share with friends.** Pack the shelves you choose into a file they can open beside their own.
 - **Any AI, or none.** The app writes a message for you to paste into any AI chat, and you approve each change it
   suggests. It can't change your stars or reviews.
 - **Private.** Everything is saved in your browser. The app makes no connections and has no tracking.
@@ -51,6 +52,18 @@ shelves; it never replaces the ones you have. The online and downloaded versions
 between them.
 
 The file is plain JSON, described in [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md).
+
+## Share your bookcase with friends
+
+1. Press **Share** and tick the shelves to send.
+2. Choose **My shelves, with my stars** or **A fresh list to try**, which sets every title to *Try next* with no stars or
+   reviews. Your reviews and finish dates are left out unless you tick the box for them.
+3. Press **Save the file to share**, then email or message it. **Copy the note** gives you instructions to send with it.
+
+Your friend opens the app and chooses **Open a backup or shared file**. If they already have shelves, they press
+**Share**, then **Open a shared file**. They get their own copy beside their shelves, and nothing syncs between you.
+
+Don't send a backup file instead: it always includes your reviews.
 
 ## Help and contributing
 
