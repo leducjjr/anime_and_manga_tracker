@@ -188,7 +188,12 @@ def run(browser, width):
     check("an unfinished diagram is explained", "three different circles" in page.inner_text("#sErr"))
     page.click('#sD [data-ed="d-"] >> nth=3'); page.click("#sSave")
     check("circle renamed", shelf(page)["circles"][0]["name"] == "Snorted tea" and shelf(page)["circles"][0]["id"] == "funny")
-    page.click("#vVenn"); check("Venn shows the new name", "Snorted tea" in page.text_content("#venn"))
+    page.click("#vVenn"); check("Venn shows the new name", "Snorted tea" in page.text_content("#venn section"))
+    check("Venn tab links to each diagram", page.locator("#vnav a").count() == 3 and "Snorted tea" in page.inner_text("#vnav"))
+    page.click("#vnav a >> nth=2"); page.wait_for_timeout(200)
+    check("a link goes to its diagram", page.evaluate("(r=>r.top<innerHeight/2&&r.bottom>0)(document.querySelectorAll('#venn section')[2].getBoundingClientRect())"))
+    page.click("#venn .up >> nth=2"); page.wait_for_timeout(200)
+    check("and back to the list", page.evaluate("(r=>r.top>=-1&&r.top<innerHeight)(vnav.getBoundingClientRect())"))
 
     page.click("#oSet"); page.click("#sWipe"); page.click("#sWipe")
     check("erase needs two presses, then starts over", page.is_visible("#dNew") and not shelf(page).get("titles"))
@@ -203,7 +208,7 @@ def run(browser, width):
         page.click("#" + v); page.wait_for_timeout(150)
         check(f"{v[1:]} fits the screen", fits())
         if "--screenshots" in sys.argv and (v, width) in (("vChart", 1100), ("vVenn", 390)):
-            page.evaluate("document.querySelector('#venn').hidden||innerWidth>500?scrollTo(0,0):document.querySelector('#venn').scrollIntoView()")
+            page.evaluate("document.querySelector('#venn').hidden||innerWidth>500?scrollTo(0,0):document.querySelector('#venn section').scrollIntoView()")
             page.screenshot(path=str(ROOT / "docs/images" / f"{v[1:].lower()}{'-phone' if width == 390 else ''}.png"))
     page.evaluate("document.querySelector('#own').click()")
     check("leaving the sample starts empty", page.is_visible("#dNew") and not shelf(page).get("titles"))

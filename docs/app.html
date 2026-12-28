@@ -73,6 +73,7 @@ tbody th{font-weight:700}tbody th small{display:block;font-weight:400;font-size:
 <table id="chart"><thead><tr><th scope="col">What they share</th><th scope="col">Finished</th><th scope="col">In progress and to try</th></tr></thead><tbody></tbody></table>
 <table id="list" hidden><thead><tr id="heads"></tr></thead><tbody></tbody></table>
 <style>
+#vnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;padding-top:14px}#vnav a{border:1px solid var(--edge);border-radius:8px;padding:9px 14px;text-decoration:none;color:var(--blue);overflow-wrap:anywhere}#vnav a:hover{border-color:var(--ink)}#vnav b{font-weight:500;display:block}#vnav small{color:var(--mute);font-size:14px}#venn .up{display:inline-block;color:var(--blue);padding:10px 0;margin-top:6px}#venn section:focus,#vnav:focus{outline:0}
 #venn section{padding:28px 0 24px;border-bottom:1px solid var(--line)}#venn section>p{margin-top:4px}
 #venn section>svg{display:block;width:100%;height:auto;margin:12px auto}
 .c0{fill:light-dark(#2f7de0,#5aa2ff);--k:light-dark(#1c5fbd,#9cc6ff)}.c1{fill:light-dark(#f08a24,#ffa64d);--k:light-dark(#9a4d00,#ffc58a)}.c2{fill:light-dark(#d6458b,#ff7ab4);--k:light-dark(#a82566,#ffabd0)}
@@ -326,7 +327,7 @@ function venn(hit){
   const opened=[...document.querySelectorAll('#venn details')].map(d=>d.open);
   const nm=s=>s.short||s.title,line=a=>a.map(chip).join('')||'<span class="mute">None yet</span>';
   const r=Math.min((cw-6)/2.9,360),d=r*.89,x0=(cw-2*r-d)/2+r,y0=r+34,C=[[x0,y0],[x0+d,y0],[x0+d/2,y0+d*.866]],H=C[2][1]+r+30;
-  $('venn').innerHTML=!VN.length?'<p style="padding:20px 0">No diagrams yet. Press Customize to add one.</p>':VN.map(([title,ts],vi)=>{
+  $('venn').innerHTML=!VN.length?'<p style="padding:20px 0">No diagrams yet. Press Customize to add one.</p>':(VN.length>1?`<nav id="vnav" tabindex="-1" aria-label="Diagrams on this page">${VN.map(([title,ts],i)=>`<a href="#venn-${i}"><b>${esc(title)}</b><small>${ts.map(tn).join(', ')}</small></a>`).join('')}</nav>`:'')+VN.map(([title,ts],vi)=>{
     const code=s=>ts.reduce((c,t,i)=>c+(hasT(s,t)?1<<i:0),0),g=Array.from({length:8},()=>[]);
     all.forEach(s=>g[code(s)].push(s));
     const lab=c=>ts.filter((t,i)=>c>>i&1).map(tname).join(' + ');
@@ -340,11 +341,11 @@ function venn(hit){
     const mid=g[7],ai=ts.indexOf('art'),need=7^(1<<ai),fit=ai<0?[]:next.filter(s=>(code(s)&need)===need);
     const list=`<dl>${RG.map(c=>g[c].length?`<dt>${esc(lab(c))}</dt><dd>${line(g[c])}</dd>`:'').join('')}</dl>`;
     const hx=narrow?0:r*.28;
-    return `<section><h2>${esc(title)}</h2><p class="mute">${mid.length?`In the middle: ${mid.slice(0,6).map(s=>esc(nm(s))).join(', ')}${mid.length>6?`, and ${mid.length-6} more`:''}`:'Nothing showing sits in the middle'}${narrow&&!only&&next.length?'. Small numbers are suggestions.':''}</p>
+    return `<section id="venn-${vi}" tabindex="-1"><h2>${esc(title)}</h2><p class="mute">${mid.length?`In the middle: ${mid.slice(0,6).map(s=>esc(nm(s))).join(', ')}${mid.length>6?`, and ${mid.length-6} more`:''}`:'Nothing showing sits in the middle'}${narrow&&!only&&next.length?'. Small numbers are suggestions.':''}</p>
 <svg viewBox="0 0 ${cw} ${H}" role="${narrow?'img':'group'}" aria-label="Venn diagram of ${ts.map(tn).join(', ')}">${C.map(([x,y],i)=>`<circle class="c${i}" cx="${x}" cy="${y}" r="${r}"/>`).join('')}
 <text class="h c0" x="${C[0][0]-hx}" y="${narrow?16:22}"${narrow?' style="font-size:13px"':''}>${tn(ts[0])}</text><text class="h c1" x="${C[1][0]+hx+(narrow?r*.3:0)}" y="${narrow?30:22}"${narrow?' style="font-size:13px"':''}>${tn(ts[1])}</text><text class="h c2" x="${C[2][0]}" y="${H-7}"${narrow?' style="font-size:13px"':''}>${tn(ts[2])}</text>${body}</svg>
 ${narrow?list:`<details${opened[vi]?' open':''}><summary>See this as a list</summary>${list}</details>`}
-<dl><dt>Outside all three</dt><dd>${line(g[0])}</dd>${ai<0||!next.length?'':`<dt>Would reach the middle if you like the artwork</dt><dd>${line(fit)}</dd>`}</dl></section>`}).join('');
+<dl><dt>Outside all three</dt><dd>${line(g[0])}</dd>${ai<0||!next.length?'':`<dt>Would reach the middle if you like the artwork</dt><dd>${line(fit)}</dd>`}</dl>${VN.length>1?'<a class="up" href="#vnav">Back to the list of diagrams</a>':''}</section>`}).join('');
 }
 const paint=()=>{for(const[k,l]of[['story','Story'],['art','Artwork']])$('stars-'+k).innerHTML=[1,2,3,4,5].map(n=>`<button type="button" id="s-${k}${n}" data-k="${k}" data-n="${n}" class="${n<=rate[k]?'on':''}" aria-pressed="${n===rate[k]}" aria-label="${l}: ${n} star${n>1?'s':''}">${n<=rate[k]?'★':'☆'}</button>`).join('')};
 const typed=()=>{const ty=$('type').value,t=$('title').value.trim();
