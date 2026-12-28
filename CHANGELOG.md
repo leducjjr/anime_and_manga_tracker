@@ -9,7 +9,7 @@ User-visible changes. Newest first.
 - **Several shelves**, each with its own name, groups and circles. **Rename** is beside the shelf's name.
 - **Compare versions** of a story, link titles in the same **story world**, and note where it started.
 - **Share** packs the shelves you choose into a file for friends. Reviews are left out unless you include them.
-- The Venn tab starts with links to each diagram.
+- The Venn tab starts with links to each diagram, and **How matching works** explains the circles and how to add more.
 - The app always shows where your shelves are saved, what erases them and when you last backed up.
 - Restoring a backup adds a shelf instead of replacing yours. You can back up one shelf or all of them.
 

@@ -32,6 +32,15 @@ backup before you move it.
 
 Not sure yet? Choose **Look at a sample** on the welcome screen.
 
+## How the Venn diagrams match titles
+
+Each diagram compares three circles. A title is in a circle when you tick that circle in its details, and in **Heavy
+themes** when its weight is Heavy. Stars, reviews and groups make no difference.
+
+To add your own, open **Customize**, press **Add a circle**, then **Add a diagram** and choose three circles. Then tick
+the new circle on each title that fits. **How matching works** on the Venn tab has the details, including how an AI can
+help.
+
 ## Use it with an AI
 
 1. Press **Ask an AI** and choose what you'd like: suggestions, sorting, filling in details, or something else.

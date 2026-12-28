@@ -128,7 +128,7 @@ dialog textarea,.stack input:not([type=checkbox],[type=radio]),.stack select{fon
 @media(max-width:560px){.er{flex-wrap:wrap}.er:has([data-f=note]){margin-bottom:16px}.er [data-f=note]{order:3;flex:1 1 100%}}
 .dg{border:1px solid var(--line)!important;border-radius:10px;padding:12px!important;margin-bottom:10px!important}.dg select{margin-top:6px}
 #dSet,#dAi{width:min(680px,calc(100vw - 24px))}#prompt{font:13px/1.45 ui-monospace,Consolas,monospace!important}
-.stack ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.stack ul,.stack ol{margin:0;padding-left:22px;display:grid;gap:6px}
 dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);font-weight:500}
 </style>
 <dialog id="dNew" aria-labelledby="hNew"><h2 id="hNew"></h2><div class="stack">
@@ -145,6 +145,19 @@ dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);f
 <p class="mute" id="last"></p>
 <div class="row"><button type="button" class="main" id="bSave">Save this shelf</button><button type="button" id="bAll"></button><button type="button" id="bRes">Restore from a file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
 <p class="err" id="bErr" aria-live="polite"></p></div></dialog>
+<dialog id="dHow" aria-labelledby="hHow"><h2 id="hHow" tabindex="-1" autofocus style="outline:0">How matching works</h2><div class="stack">
+<p>Each diagram compares three circles. The app doesn't score or guess: it only looks at what has been ticked.</p>
+<h3>What puts a title in a circle</h3>
+<ul><li><b>Most circles:</b> the circle is ticked in the title's details, under Venn circles. You can tick it yourself or approve an AI's suggestion.</li><li><b>Heavy themes:</b> the title's weight is set to Heavy. This one is automatic.</li></ul>
+<p>Stars, reviews and groups make no difference. Five stars for artwork won't put a title in an artwork circle until you tick it.</p>
+<h3>Where a title lands</h3>
+<ul><li><b>One circle:</b> in the part of that circle that overlaps nothing.</li><li><b>Two circles:</b> where those two overlap.</li><li><b>All three:</b> in the middle.</li><li><b>None of them:</b> listed under Outside all three.</li></ul>
+<p>The search box and filters apply here too, so a hidden title won't be counted.</p>
+<h3>Add your own</h3>
+<ol><li>Press <b>Customize</b>, then <b>Add a circle</b>, and name it, such as Time travel.</li><li>Press <b>Add a diagram</b>, give it a title and choose three different circles. You can reuse circles, and a shelf can have eight diagrams.</li><li>Press <b>Save changes</b>. The new circle starts empty.</li><li>Open each title that fits and tick the circle.</li></ol>
+<p><b>To have an AI help with the last step,</b> press Ask an AI, choose Something else, and write: "Add Time travel to every title it fits, and list all the circles each title should have." Ask for all of them, because its answer replaces a title's current circles. You approve each change first.</p>
+<p>Renaming a circle keeps its ticks. Removing one clears it from every title, and you'll need to change or remove any diagram that uses it.</p>
+<div class="row"><button type="button" class="main" id="wEdit">Add or change diagrams</button><span class="gap"></span><button type="button" data-close>Close</button></div></div></dialog>
 <dialog id="dShare" aria-labelledby="hShare"><h2 id="hShare" tabindex="-1" autofocus style="outline:0">Share your bookcase</h2><div class="stack">
 <p>Pack one or more shelves into a file for friends. They get their own copy, so nothing they change affects yours.</p>
 <fieldset><legend style="padding:0">Shelves to share</legend><div id="hList"></div></fieldset>
@@ -192,7 +205,7 @@ dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);f
 <label>What goes on it? (optional)<input id="sAbout" maxlength="200" placeholder="For example: superhero adventures"></label>
 <fieldset><legend style="padding:0">Groups, in the order they appear</legend><div id="sG"></div><div><button type="button" data-ed="g+">Add a group</button></div></fieldset>
 <fieldset><legend style="padding:0">Circles you can tick for each title</legend><div id="sC"></div><div><button type="button" data-ed="c+">Add a circle</button></div></fieldset>
-<fieldset><legend style="padding:0">Venn diagrams, three circles each</legend><div id="sD"></div><div><button type="button" data-ed="d+">Add a diagram</button></div></fieldset>
+<fieldset id="sDs"><legend style="padding:0">Venn diagrams, three circles each</legend><div id="sD"></div><div><button type="button" data-ed="d+">Add a diagram</button></div></fieldset>
 <p class="mute">"Heavy themes" is filled in for you from each title's weight.</p>
 <p class="err" id="sErr" aria-live="polite"></p>
 <div class="row"><button type="button" class="main" id="sSave">Save changes</button><button type="button" data-close>Cancel</button><span class="gap"></span><button type="button" id="sWipe" style="color:var(--err)">Remove this shelf</button></div></div></dialog>
@@ -327,7 +340,7 @@ function venn(hit){
   const opened=[...document.querySelectorAll('#venn details')].map(d=>d.open);
   const nm=s=>s.short||s.title,line=a=>a.map(chip).join('')||'<span class="mute">None yet</span>';
   const r=Math.min((cw-6)/2.9,360),d=r*.89,x0=(cw-2*r-d)/2+r,y0=r+34,C=[[x0,y0],[x0+d,y0],[x0+d/2,y0+d*.866]],H=C[2][1]+r+30;
-  $('venn').innerHTML=!VN.length?'<p style="padding:20px 0">No diagrams yet. Press Customize to add one.</p>':(VN.length>1?`<nav id="vnav" tabindex="-1" aria-label="Diagrams on this page">${VN.map(([title,ts],i)=>`<a href="#venn-${i}"><b>${esc(title)}</b><small>${ts.map(tn).join(', ')}</small></a>`).join('')}</nav>`:'')+VN.map(([title,ts],vi)=>{
+  $('venn').innerHTML='<div class="row" style="padding-top:14px"><button type="button" id="vHow">How matching works</button><button type="button" id="vEdit">Add or change diagrams</button></div>'+(!VN.length?'<p style="padding:20px 0">No diagrams yet. Press Add or change diagrams to make one.</p>':(VN.length>1?`<nav id="vnav" tabindex="-1" aria-label="Diagrams on this page">${VN.map(([title,ts],i)=>`<a href="#venn-${i}"><b>${esc(title)}</b><small>${ts.map(tn).join(', ')}</small></a>`).join('')}</nav>`:'')+VN.map(([title,ts],vi)=>{
     const code=s=>ts.reduce((c,t,i)=>c+(hasT(s,t)?1<<i:0),0),g=Array.from({length:8},()=>[]);
     all.forEach(s=>g[code(s)].push(s));
     const lab=c=>ts.filter((t,i)=>c>>i&1).map(tname).join(' + ');
@@ -345,8 +358,11 @@ function venn(hit){
 <svg viewBox="0 0 ${cw} ${H}" role="${narrow?'img':'group'}" aria-label="Venn diagram of ${ts.map(tn).join(', ')}">${C.map(([x,y],i)=>`<circle class="c${i}" cx="${x}" cy="${y}" r="${r}"/>`).join('')}
 <text class="h c0" x="${C[0][0]-hx}" y="${narrow?16:22}"${narrow?' style="font-size:13px"':''}>${tn(ts[0])}</text><text class="h c1" x="${C[1][0]+hx+(narrow?r*.3:0)}" y="${narrow?30:22}"${narrow?' style="font-size:13px"':''}>${tn(ts[1])}</text><text class="h c2" x="${C[2][0]}" y="${H-7}"${narrow?' style="font-size:13px"':''}>${tn(ts[2])}</text>${body}</svg>
 ${narrow?list:`<details${opened[vi]?' open':''}><summary>See this as a list</summary>${list}</details>`}
-<dl><dt>Outside all three</dt><dd>${line(g[0])}</dd>${ai<0||!next.length?'':`<dt>Would reach the middle if you like the artwork</dt><dd>${line(fit)}</dd>`}</dl>${VN.length>1?'<a class="up" href="#vnav">Back to the list of diagrams</a>':''}</section>`}).join('');
+<dl><dt>Outside all three</dt><dd>${line(g[0])}</dd>${ai<0||!next.length?'':`<dt>Would reach the middle if you like the artwork</dt><dd>${line(fit)}</dd>`}</dl>${VN.length>1?'<a class="up" href="#vnav">Back to the list of diagrams</a>':''}</section>`}).join(''));
 }
+$('venn').addEventListener('click',e=>{const i=e.target.closest('button')?.id;if(i==='vHow')$('dHow').showModal();if(i==='vEdit')custom()});
+$('wEdit').onclick=()=>{$('dHow').close();custom()};
+const custom=()=>{$('oSet').click();$('sDs').scrollIntoView({block:'start'})};
 const paint=()=>{for(const[k,l]of[['story','Story'],['art','Artwork']])$('stars-'+k).innerHTML=[1,2,3,4,5].map(n=>`<button type="button" id="s-${k}${n}" data-k="${k}" data-n="${n}" class="${n<=rate[k]?'on':''}" aria-pressed="${n===rate[k]}" aria-label="${l}: ${n} star${n>1?'s':''}">${n<=rate[k]?'★':'☆'}</button>`).join('')};
 const typed=()=>{const ty=$('type').value,t=$('title').value.trim();
   for(const[k]of TYPES){$('v-'+k).parentNode.hidden=k===ty;if(k===ty)$('v-'+k).checked=false}
