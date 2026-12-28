@@ -12,6 +12,7 @@ separately, compare versions of the same story, and find what to try next, with 
   manga. Each has its own name, groups and themes.
 - **Films and shows, written works, and games.** Compare versions of a story side by side, link titles set in the same
   story world, and note where it started.
+- **Bookmarks.** Keep your place by chapter, episode, page, minute, hour or level, and move on with one tap.
 - **Chart, List and Venn views.** Groups you name yourself, a list that sorts by any column, and Venn diagrams
   that show, for example, what's funny *and* moving but has no big fights.
 - **Separate stars for story and artwork**, plus reviews, weight (light to heavy), and where to find it.

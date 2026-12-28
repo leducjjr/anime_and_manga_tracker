@@ -5,7 +5,7 @@ The app ignores anything it doesn't recognize.
 
 | Field | Meaning |
 |---|---|
-| `app`, `version` | Always `"story-and-art"` and `2` |
+| `app`, `version` | Always `"story-and-art"` and `3` |
 | `current` | Id of the open shelf |
 | `shelves` | List of shelves, below |
 
@@ -43,11 +43,18 @@ Ids start with a letter and use only lowercase letters, digits and hyphens.
 | `traits` | List of circle ids |
 | `about`, `review`, `service` | Text |
 | `finished` | `YYYY-MM-DD` or empty |
+| `place` | The bookmark: last chapter or episode finished, or the minute, page, hour or level reached. `0` for none |
+| `unit` | `chapter`, `episode`, `minute`, `page`, `hour` or `level`. Empty means the usual one for the type and format |
+| `part` | Season or volume the bookmark is in, `0` for none |
 
 ## Shared files
 
-**Share** writes the same format plus `"shared": true`. Reviews and finish dates are empty unless the owner included
+**Share** writes the same format plus `"shared": true`. Bookmarks are always left out. Reviews and finish dates are empty unless the owner included
 them. A fresh list also has no stars, and every status is `next`.
+
+## Version 2
+
+The same as version 3, without `place`, `unit` and `part`.
 
 ## Version 1
 

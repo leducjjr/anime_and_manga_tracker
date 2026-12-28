@@ -20,6 +20,8 @@ Each shelf has a theme its owner chooses (fantasy, space operas, anime and manga
   `pack()` fits names inside Venn regions, `prompt()` / `readAnswer()` / `planFrom()` handle the AI steps.
 - `sharePack()` builds a file for friends. It must leave out reviews and dates unless the owner ticks the box.
   `SITE` in the same section holds the app's public address.
+- Bookmarks are `place`, `unit` and `part`. `autoUnit()` picks the usual unit from the type and format, and `setMark()` saves.
+  An AI never sets them, and `sharePack()` always leaves them out.
 - `twins()` finds titles that share a title or story world; `others()` lists the other types a story exists in.
 - `docs/DATA-FORMAT.md` describes the data. If a stored field changes, bump `version` and convert old data in `clean()`.
 

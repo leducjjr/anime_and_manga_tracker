@@ -41,14 +41,14 @@ button{cursor:pointer}button:hover{border-color:var(--ink)}
 <input id="svc" type="search" list="svcs" placeholder="Any service" aria-label="Filter by where to find it" autocomplete="off">
 <input id="fmt" type="search" list="fmts" placeholder="Any format" aria-label="Filter by format" autocomplete="off">
 <select id="ver" aria-label="Other versions"><option value="">Any versions</option><option value="has">Has other versions</option><option value="film">Also a film or show</option><option value="written">Also a written work</option><option value="game">Also a game</option><option value="none">No other versions</option><option value="unk">Not confirmed (?)</option></select>
-<div class="seg"><button id="vChart" aria-pressed="true">Chart</button><button id="vList" aria-pressed="false">List</button><button id="vVenn" aria-pressed="false">Venn</button></div>
+<div class="seg"><button id="vChart" aria-pressed="true">Chart</button><button id="vList" aria-pressed="false">List</button><button id="vVenn" aria-pressed="false">Venn</button><button id="vMarks" aria-pressed="false">Bookmarks</button></div>
 </div>
 <div class="vkey" id="bar">
 <fieldset><legend>Where I am with it</legend><label><input type="checkbox" id="k-done" checked><span class="chip">Finished</span></label><label><input type="checkbox" id="k-now" checked><span class="chip next now">In progress</span></label><label><input type="checkbox" id="k-next" checked><span class="chip next">Try next</span></label></fieldset>
 <fieldset id="types"><legend>Type</legend></fieldset>
 <p class="mute"><span id="shown" aria-live="polite"></span> <button type="button" id="all" disabled>Show everything</button></p>
 </div>
-<div class="row"><p class="mute" id="msg" aria-live="polite"></p><button type="button" id="undo" hidden>Undo</button></div>
+<div class="row" id="says"><p class="mute" id="msg" aria-live="polite"></p><button type="button" id="undo" hidden>Undo</button></div>
 <style>
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;vertical-align:top;padding:12px 12px 8px 0;border-bottom:1px solid var(--line)}
@@ -88,13 +88,21 @@ tbody th{font-weight:700}tbody th small{display:block;font-weight:400;font-size:
 .tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}.tr label{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:400;font-size:15px}.tr input{width:20px;height:20px;min-height:0;flex:none}
 </style>
 <div id="venn" hidden></div>
-<p class="mute" id="key" style="margin-top:16px">Click any title for its summary, or to rate, review or move it. A solid blue outline means it's in progress. The icon before a title shows what it is, and icons after it show where else its story or world exists. A ? means that isn't confirmed.</p>
+<div id="marks" hidden></div>
+<p class="mute" id="key" style="margin-top:16px">Your bookmarks are in the Bookmarks tab. Click any title for its summary, or to rate, review or move it. A solid blue outline means it's in progress. The icon before a title shows what it is, and icons after it show where else its story or world exists. A ? means that isn't confirmed.</p>
 </main>
 <style>
 dialog{width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:22px}
 dialog::backdrop{background:#0008}
 form{display:grid;gap:14px;margin-top:14px}form label,fieldset{display:grid;gap:5px;font-size:14px;font-weight:500;border:0;padding:0;margin:0}
 form input,form textarea,form select{font-size:16px;font-weight:400;width:100%}
+#marks ul{list-style:none;margin:0;padding:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+#marks li{border:1px solid var(--edge);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+#marks .mt{border:0;padding:0;min-height:32px;text-align:left;color:var(--blue);font-weight:500;overflow-wrap:anywhere}
+#marks .mf{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#marks label{display:grid;gap:4px;font-size:14px;color:var(--mute)}#marks input{width:100px;font-size:16px;color:var(--ink)}#marks{padding-bottom:90px}
+.onmarks #says{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;margin:0 auto;max-width:640px;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:10px 14px;box-shadow:0 4px 18px #0004}.onmarks #says:has(#msg:empty){display:none}
+#marks .mp{min-height:44px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;align-items:end}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .stars{display:flex;gap:6px;align-items:center}.stars button{font-size:22px;line-height:1;width:44px;padding:0;color:var(--mute)}.stars .on{color:var(--star);border-color:var(--star)}
 #cmp{background:var(--tint);border-radius:10px;padding:10px 14px;font-size:15px}#cmp table{font-size:14px}#cmp th,#cmp td{padding:5px 10px 5px 0}#cmp tr:last-child>*{border:0}#cmp .st{color:var(--star);white-space:nowrap}#ferr{color:var(--err);font-size:14px}#del{color:var(--err)}
@@ -107,6 +115,7 @@ form input,form textarea,form select{font-size:16px;font-weight:400;width:100%}
 <div id="cmp" hidden></div>
 <div class="two"><label>Status<select id="status"><option value="next">Try next</option><option value="now">In progress</option><option value="done">Finished</option></select></label>
 <label>Group (type to find or add)<input id="group" placeholder="Leave blank to decide later" list="groups" autocomplete="off" aria-describedby="ferr"></label></div><datalist id="groups"></datalist>
+<fieldset><legend style="padding:0;margin-bottom:5px">Bookmark</legend><div class="three"><label>Count in<select id="unit"></select></label><label><span id="partL"></span><input id="part" type="number" min="0" step="1" inputmode="numeric"></label><label><span id="placeL"></span><input id="place" type="number" min="0" step="any" inputmode="decimal"></label></div></fieldset>
 <div class="two"><label>Weight<select id="weight"><option value="">Not set</option><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select></label>
 <fieldset><legend style="padding:0;margin-bottom:5px">Story stars</legend><div class="stars" id="stars-story"></div></fieldset>
 <fieldset><legend style="padding:0;margin-bottom:5px">Artwork stars</legend><div class="stars" id="stars-art"></div></fieldset></div>
@@ -164,7 +173,7 @@ dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);f
 <fieldset><legend style="padding:0">What should they get?</legend>
 <label class="ck"><input type="radio" name="hAs" value="mine" checked><span>My shelves, with my stars<small>Shows what you've finished and what you thought of it.</small></span></label>
 <label class="ck"><input type="radio" name="hAs" value="fresh"><span>A fresh list to try<small>Every title is set to Try next, with no stars, reviews or dates.</small></span></label></fieldset>
-<label class="ck"><input type="checkbox" id="hRev"><span>Include my reviews and the dates I finished<small>Left out unless you tick this. Shelf names, group notes and summaries are always included.</small></span></label>
+<label class="ck"><input type="checkbox" id="hRev"><span>Include my reviews and the dates I finished<small>Left out unless you tick this. Bookmarks are never shared. Shelf names, group notes and summaries are always included.</small></span></label>
 <label>Your name, to add to the shelf names (optional)<input id="hFrom" maxlength="20" autocomplete="off"></label>
 <div class="row"><button type="button" class="main" id="hSave">Save the file to share</button><span class="mute" id="hSaved" aria-live="polite"></span></div>
 <p class="err" id="hErr" aria-live="polite"></p>
@@ -237,18 +246,18 @@ function cleanShelf(d){
   const known=new Set([...o.circles.map(c=>c.id),'heavy']);
   o.diagrams=arr(d.diagrams).map(v=>({title:clip(v.title,60)||'Untitled',circles:[...new Set(Array.isArray(v.circles)?v.circles:[])].filter(c=>known.has(c))})).filter(v=>v.circles.length===3).slice(0,8);
   o.titles=uniq(arr(d.titles).map(s=>{const type=one(s.type,T)||'film',versions=T.filter(k=>k!==type&&Array.isArray(s.versions)&&s.versions.includes(k));
-    return {id:id(s.id)||nid(clip(s.title,200)||'x'),title:clip(s.title,200),short:clip(s.short,40),type,format:clip(s.format,40),world:clip(s.world,60),versions,alone:s.alone===true&&!versions.length,first:one(s.first,T),status:one(s.status,['next','now','done'])||'next',group:o.groups.some(g=>g.id===s.group)?s.group:'',weight:[1,2,3].includes(+s.weight)?+s.weight:0,ratingStory:st(s.ratingStory),ratingArt:st(s.ratingArt),about:clip(s.about,2000),review:clip(s.review,10000),service:clip(s.service,100),finished:/^\d{4}-\d\d-\d\d$/.test(s.finished)?s.finished:'',traits:[...new Set(Array.isArray(s.traits)?s.traits:[])].filter(c=>known.has(c)&&c!=='heavy')}}).filter(s=>s.title));
+    return {id:id(s.id)||nid(clip(s.title,200)||'x'),title:clip(s.title,200),short:clip(s.short,40),type,format:clip(s.format,40),world:clip(s.world,60),versions,alone:s.alone===true&&!versions.length,first:one(s.first,T),status:one(s.status,['next','now','done'])||'next',group:o.groups.some(g=>g.id===s.group)?s.group:'',weight:[1,2,3].includes(+s.weight)?+s.weight:0,ratingStory:st(s.ratingStory),ratingArt:st(s.ratingArt),about:clip(s.about,2000),review:clip(s.review,10000),place:num(s.place),unit:one(s.unit,Object.keys(UNIT)),part:Math.floor(num(s.part)),service:clip(s.service,100),finished:/^\d{4}-\d\d-\d\d$/.test(s.finished)?s.finished:'',traits:[...new Set(Array.isArray(s.traits)?s.traits:[])].filter(c=>known.has(c)&&c!=='heavy')}}).filter(s=>s.title));
   return o}
 // Reads saved data or a backup file, from this version or an older one.
 function clean(d){
   const no=()=>Error('That file isn\'t a Story & Art backup.');
   if(!d||typeof d!=='object'||d.app!==KEY)throw no();
-  if(+d.version>2)throw Error('That backup came from a newer version of Story & Art. Download the latest version first.');
+  if(+d.version>3)throw Error('That backup came from a newer version of Story & Art. Download the latest version first.');
   let list;if(Array.isArray(d.shelves))list=d.shelves.filter(x=>x&&typeof x==='object');
   else if(Array.isArray(d.titles))list=[{...d,titles:d.titles.filter(x=>x&&typeof x==='object').map(fromV1)}];else throw no();
   if(!list.length)throw no();
   const seen=new Set(),shelves=list.slice(0,200).map(cleanShelf).map(s=>{if(seen.has(s.id))s.id=nid('shelf');seen.add(s.id);return s});
-  return {app:KEY,version:2,current:shelves.some(s=>s.id===d.current)?d.current:shelves[0].id,shelves}}
+  return {app:KEY,version:3,current:shelves.some(s=>s.id===d.current)?d.current:shelves[0].id,shelves}}
 let TWIN=new Map();
 function useLib(l){lib=l;S=l.shelves.find(s=>s.id===l.current);shows=S.titles;groups=S.groups;TR=Object.fromEntries(S.circles.map(c=>[c.id,c.name]));VN=S.diagrams.map(d=>[d.title,d.circles]);
   TWIN=new Map();for(const s of shows)for(const k of keys(s)){if(!TWIN.has(k))TWIN.set(k,new Set());TWIN.get(k).add(s.type)}
@@ -274,7 +283,7 @@ const ST={next:'Try next',now:'In progress',done:'Finished'},kind=s=>TN[s.type]+
 const tname=t=>TR[t]||'Heavy themes',hasT=(s,t)=>t==='heavy'?+s.weight===3:(s.traits||[]).includes(t);
 const RG=[7,3,5,6,1,2,4];let vw=0;
 const KS=['done','now','next','film','written','game'],tick=k=>$('k-'+k).checked;
-const cols=[['title','Title'],['status','Status'],['story','Story'],['art','Artwork'],['weight','Weight'],['group','Group'],['kind','Type'],['world','Story world'],['versions','Also exists as'],['service','Where'],['finished','Date finished'],['about','Summary'],['review','Your review']];
+const cols=[['title','Title'],['status','Status'],['mark','Bookmark'],['story','Story'],['art','Artwork'],['weight','Weight'],['group','Group'],['kind','Type'],['world','Story world'],['versions','Also exists as'],['service','Where'],['finished','Date finished'],['about','Summary'],['review','Your review']];
 const rs=s=>+s.ratingStory||0,ra=s=>+s.ratingArt||0;
 const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
 const say=(t,bad)=>{$('undo').hidden=true;$('msg').textContent=t;$('msg').className='mute'+(bad?' bad':'')};
@@ -283,7 +292,7 @@ const showMore=t=>{const d=t.closest('section').querySelector('details');d.open=
 const picked=()=>Object.keys(TR).filter(k=>$('t-'+k)?.checked);
 const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'x';
 const chip=s=>{
-  const extra=s.status==='done'?[['Story',rs(s)],['Art',ra(s)]].filter(x=>x[1]).map(([n,v])=>`<b aria-label="${n}: ${v} of 5 stars">${n} ★${v}</b>`).join(''):(s.service?`<small>${esc(s.service)}</small>`:'');
+  const extra=(s.status==='now'&&+s.place?`<small>${esc(markShort(s))}</small>`:'')+(s.status==='done'?[['Story',rs(s)],['Art',ra(s)]].filter(x=>x[1]).map(([n,v])=>`<b aria-label="${n}: ${v} of 5 stars">${n} ★${v}</b>`).join(''):(s.service?`<small>${esc(s.service)}</small>`:''));
   return `<button class="chip ${s.status==='done'?'':'next'} ${s.status==='now'?'now':''}" data-id="${esc(s.id)}"${unk(s)?` title="${esc(UQ)}"`:''}>${icon(s.type,TN[s.type],'own')}${esc(s.title)}${others(s).map(k=>icon(k,'Also a '+TN[k].toLowerCase())).join('')}${unk(s)?`<span class="q" role="img" aria-label="${esc(UQ)}">?</span>`:''}${s.format?`<small>${esc(s.format)}</small>`:''}${extra}</button>`};
 function drawKept(){
   $('keptWhere').textContent=mem?'Your shelves aren\'t being saved.':'Your shelves are saved only in this browser.';
@@ -306,11 +315,11 @@ function draw(){
   $('chart').tBodies[0].innerHTML=rows.map(g=>{
     const m=hit.filter(s=>g.id?s.group===g.id:!known.has(s.group)).sort((a,b)=>(a.order??999)-(b.order??999)||a.title.localeCompare(b.title));
     return m.length?`<tr><th scope="row">${esc(g.name)}<small>${esc(g.note)}</small></th><td data-l="Finished">${m.filter(s=>s.status==='done').map(chip).join('')}</td><td data-l="In progress and to try">${m.filter(s=>s.status!=='done').map(chip).join('')}</td></tr>`:''}).join('');
-  const [k,d]=sort,val=s=>k==='group'?gname(s.group):k==='status'?ST[s.status]:k==='versions'?vtext(s):k==='kind'?kind(s):k==='story'?rs(s):k==='art'?ra(s):s[k]||'';
-  const l=[...hit].sort((a,b)=>{const x=val(a),y=val(b);if(!x!==!y)return x?-1:1;return (k==='story'||k==='art'||k==='weight'?x-y:String(x).localeCompare(String(y)))*d||a.title.localeCompare(b.title)});
+  const [k,d]=sort,val=s=>k==='group'?gname(s.group):k==='status'?ST[s.status]:k==='mark'?markText(s):k==='versions'?vtext(s):k==='kind'?kind(s):k==='story'?rs(s):k==='art'?ra(s):s[k]||'';
+  const l=[...hit].sort((a,b)=>{const x=val(a),y=val(b);if(!x!==!y)return x?-1:1;if(k==='mark')return x.localeCompare(y,undefined,{numeric:true})*d||a.title.localeCompare(b.title);return (k==='story'||k==='art'||k==='weight'?x-y:String(x).localeCompare(String(y)))*d||a.title.localeCompare(b.title)});
   $('heads').innerHTML=cols.map(([c,n])=>`<th scope="col" aria-sort="${c===k?(d>0?'ascending':'descending'):'none'}"><button data-s="${c}">${n}${c===k?(d>0?' ↑':' ↓'):''}</button></th>`).join('');
-  $('list').tBodies[0].innerHTML=l.map(s=>`<tr><td><button data-id="${esc(s.id)}">${esc(s.title)}</button></td><td>${ST[s.status]}</td><td class="st" data-l="Story"${rs(s)?` aria-label="Story: ${rs(s)} of 5 stars"`:""}>${stars(rs(s))}</td><td class="st" data-l="Artwork"${ra(s)?` aria-label="Artwork: ${ra(s)} of 5 stars"`:""}>${stars(ra(s))}</td><td>${WT[s.weight]||''}</td><td>${esc(gname(s.group))}</td><td>${esc(kind(s))}</td><td>${esc(s.world)}</td><td>${vtext(s)}</td><td>${esc(s.service)}</td><td>${esc(s.finished)}</td><td>${esc(s.about)}</td><td>${esc(s.review)}</td></tr>`).join('');
-  $('venn').hidden=view!=='venn';if(view==='venn')venn(hit);$('vVenn').setAttribute('aria-pressed',view==='venn');
+  $('list').tBodies[0].innerHTML=l.map(s=>`<tr><td><button data-id="${esc(s.id)}">${esc(s.title)}</button></td><td>${ST[s.status]}</td><td>${esc(markText(s))}</td><td class="st" data-l="Story"${rs(s)?` aria-label="Story: ${rs(s)} of 5 stars"`:""}>${stars(rs(s))}</td><td class="st" data-l="Artwork"${ra(s)?` aria-label="Artwork: ${ra(s)} of 5 stars"`:""}>${stars(ra(s))}</td><td>${WT[s.weight]||''}</td><td>${esc(gname(s.group))}</td><td>${esc(kind(s))}</td><td>${esc(s.world)}</td><td>${vtext(s)}</td><td>${esc(s.service)}</td><td>${esc(s.finished)}</td><td>${esc(s.about)}</td><td>${esc(s.review)}</td></tr>`).join('');
+  document.body.classList.toggle('onmarks',view==='marks');$('marks').hidden=view!=='marks';if(view==='marks')marks(hit);$('vMarks').setAttribute('aria-pressed',view==='marks');$('venn').hidden=view!=='venn';if(view==='venn')venn(hit);$('vVenn').setAttribute('aria-pressed',view==='venn');
   $('chart').hidden=view!=='chart';$('list').hidden=view!=='list';$('key').hidden=view!=='chart';
   $('vChart').setAttribute('aria-pressed',view==='chart');$('vList').setAttribute('aria-pressed',view==='list');
   if(!shows.length)say('Nothing here yet. Add your first title, or ask an AI for ideas.');else if(!hit.length)say('Nothing matches. Tick more boxes, or press Show everything.');else if(/^(Nothing|Loading)/.test($('msg').textContent))say('');
@@ -363,8 +372,36 @@ ${narrow?list:`<details${opened[vi]?' open':''}><summary>See this as a list</sum
 $('venn').addEventListener('click',e=>{const i=e.target.closest('button')?.id;if(i==='vHow')$('dHow').showModal();if(i==='vEdit')custom()});
 $('wEdit').onclick=()=>{$('dHow').close();custom()};
 const custom=()=>{$('oSet').click();$('sDs').scrollIntoView({block:'start'})};
+const autoUnit=s=>{const f=(s.format||'').toLowerCase();return s.type==='game'?'hour':s.type==='written'?/audio/.test(f)?'minute':/manga|manhwa|webtoon|comic|graphic/.test(f)?'chapter':'page':/film|movie|documentary/.test(f)?'minute':'episode'},sub=s=>kind(s)+(s.service?' · '+s.service:''),formNow=()=>({type:$('type').value,format:$('format').value});
+const setMark=(id,patch)=>{const s={...shows.find(x=>x.id===id),...patch};commit(d=>{Object.assign(d.titles.find(x=>x.id===id),patch)},`${s.title}: ${markText(s)||'bookmark cleared'}.`,1)};
+// ---- Bookmarks: how far you've got. place = the number, unit = what it counts, part = season or volume.
+const UNIT={chapter:['Chapters','Last chapter read','Volume'],episode:['Episodes','Last episode watched','Season'],minute:['Minutes','Minutes in'],page:['Pages','Page I\'m on'],hour:['Hours','Hours in'],level:['Levels','Level I\'m on']};
+const unitOf=s=>UNIT[s.unit]?s.unit:autoUnit(s),counts=u=>u==='chapter'||u==='episode',num=v=>{const n=Math.round(+v*100)/100;return n>0&&n<1e6?n:0};
+const hm=n=>n>=60?`${Math.floor(n/60)} h ${Math.round(n%60)} min`:n+' min';
+const markText=s=>{const n=+s.place||0,u=unitOf(s),p=+s.part||0;if(!n)return '';const pre=p&&UNIT[u][2]?`${UNIT[u][2].toLowerCase()} ${p}, `:'';
+  return counts(u)?`${u==='chapter'?'Read':'Watched'} to ${pre}${u} ${n}. Next: ${Math.floor(n)+1}`:u==='minute'?`${hm(n)} in`:u==='page'?`On page ${n}`:u==='hour'?`${n} ${n===1?'hour':'hours'} in`:`On level ${n}`};
+const markShort=s=>{const n=+s.place||0,u=unitOf(s),p=+s.part||0;if(!n)return '';
+  return counts(u)?`next: ${p?(u==='episode'?'S':'vol. ')+p+' ':''}${u==='chapter'?'ch.':'ep.'} ${Math.floor(n)+1}`:u==='minute'?`at ${hm(n)}`:u==='page'?`p. ${n}`:u==='hour'?`${n} h in`:`level ${n}`};
+let mkey='';
+// Cards are only rebuilt when the titles change, so typing in one is never interrupted.
+function marks(hit){
+  const l=hit.filter(s=>s.status==='now').sort((a,b)=>a.title.localeCompare(b.title)),season=s=>unitOf(s)==='episode'||+s.part>0&&!!UNIT[unitOf(s)][2],key=JSON.stringify(l.map(s=>[s.id,s.title,sub(s),unitOf(s),season(s)]));
+  if(key!==mkey||!$('marks').innerHTML){mkey=key;$('marks').innerHTML=l.length?`<ul>${l.map(s=>{const u=unitOf(s),i=esc(s.id),t=esc(s.title);return `<li data-mark="${i}"><div><button type="button" class="mt" data-id="${i}">${t}</button><div class="mute">${esc(sub(s))}</div></div><p class="mw"></p><div class="mf">${season(s)?`<label>${UNIT[u][2]}<input type="number" min="0" step="1" inputmode="numeric" data-f="part" aria-label="${UNIT[u][2]}, ${t}"></label>`:''}<label>${UNIT[u][1]}<input type="number" min="0" step="any" inputmode="decimal" data-f="place" aria-label="${UNIT[u][1]}, ${t}"></label></div>${counts(u)?'<button type="button" class="mp" data-plus></button>':''}</li>`}).join('')}</ul>`:'<p style="padding:20px 0">Nothing in progress here. Open a title and set its status to say you\'ve started it, and it will appear here with a bookmark.</p>'}
+  for(const s of l){const c=document.querySelector(`#marks [data-mark="${CSS.escape(s.id)}"]`),u=unitOf(s);c.querySelector('.mw').textContent=markText(s)||'No bookmark yet';
+    for(const i of c.querySelectorAll('input'))if(i!==document.activeElement||+i.value===+s[i.dataset.f])i.value=+s[i.dataset.f]||'';
+    const b=c.querySelector('[data-plus]');if(b){const n=Math.floor(+s.place||0)+1;b.textContent=`Finished ${u} ${n}`;b.setAttribute('aria-label',`${b.textContent} of ${s.title}`)}}}
+$('marks').addEventListener('click',e=>{const b=e.target.closest('[data-plus]');if(!b)return;const id=b.closest('li').dataset.mark,s=shows.find(x=>x.id===id);if(s)setMark(id,{place:Math.floor(+s.place||0)+1})});
+$('marks').addEventListener('change',e=>{const i=e.target,f=i.dataset.f;if(!f)return;const id=i.closest('li').dataset.mark,s=shows.find(x=>x.id===id),n=f==='part'?Math.floor(num(i.value)):num(i.value);i.value=n||'';if(s&&n!==(+s[f]||0))setMark(id,f==='part'&&n!==(+s.part||0)&&+s.part?{part:n,place:0}:{[f]:n})});
+$('marks').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f)e.target.blur()});
+let unitSet=false;
+const paintUnit=()=>{if(!unitSet)$('unit').value=autoUnit(formNow());const u=UNIT[$('unit').value];$('placeL').textContent=u[1];$('partL').parentNode.hidden=!u[2];$('partL').textContent=(u[2]||'Part')+' (optional)'};
+$('unit').innerHTML=Object.entries(UNIT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('unit').onchange=()=>{unitSet=true;paintUnit()};
+$('place').oninput=()=>{if(num($('place').value)&&$('status').value==='next')$('status').value='now'};
+const formMark=()=>({place:num($('place').value),unit:$('unit').value===autoUnit(formNow())?'':$('unit').value,part:UNIT[$('unit').value][2]?Math.floor(num($('part').value)):0});
+$('vMarks').onclick=()=>{view='marks';draw()};
 const paint=()=>{for(const[k,l]of[['story','Story'],['art','Artwork']])$('stars-'+k).innerHTML=[1,2,3,4,5].map(n=>`<button type="button" id="s-${k}${n}" data-k="${k}" data-n="${n}" class="${n<=rate[k]?'on':''}" aria-pressed="${n===rate[k]}" aria-label="${l}: ${n} star${n>1?'s':''}">${n<=rate[k]?'★':'☆'}</button>`).join('')};
-const typed=()=>{const ty=$('type').value,t=$('title').value.trim();
+const typed=()=>{const ty=$('type').value,t=$('title').value.trim();paintUnit();
   for(const[k]of TYPES){$('v-'+k).parentNode.hidden=k===ty;if(k===ty)$('v-'+k).checked=false}
   const me={id:cur,title:t,type:ty,world:$('world').value.trim()},a=t||me.world?twins(me):[];$('cmp').hidden=!a.length;
   const row=(n,x,y)=>`<tr><td>${esc(n)}</td><td class="st" aria-label="${x} of 5 stars">${stars(x)||'–'}</td><td class="st" aria-label="${y} of 5 stars">${stars(y)||'–'}</td></tr>`;
@@ -372,11 +409,11 @@ const typed=()=>{const ty=$('type').value,t=$('title').value.trim();
 function open(id,from){
   const s=shows.find(x=>x.id===id)||{status:'next',type:shows.at(-1)?.type||'film',...from};cur=id;arm=0;
   $('dt').textContent=id?s.title:from?'Add another version':'Add a title';
-  for(const k of ['title','type','format','world','status','weight','first','about','review','service','finished'])$(k).value=s[k]||'';
+  for(const k of ['title','place','part','type','format','world','status','weight','first','about','review','service','finished'])$(k).value=s[k]||'';
   $('group').value=groups.find(g=>g.id===s.group)?.name||'';
   $('traits').innerHTML=Object.entries(TR).map(([k,n])=>`<label><input type="checkbox" id="t-${k}"${(s.traits||[]).includes(k)?' checked':''}>${esc(n)}</label>`).join('');
   $('vers').innerHTML=TYPES.map(([k,n])=>`<label><input type="checkbox" id="v-${k}"${s.versions?.includes(k)?' checked':''}>${n}</label>`).join('')+`<label><input type="checkbox" id="v-alone"${s.alone?' checked':''}>No other versions</label>`;
-  rate={story:rs(s),art:ra(s)};paint();typed();$('ferr').textContent='';$('del').hidden=!id;$('del').textContent='Remove';
+  unitSet=!!UNIT[s.unit];if(unitSet)$('unit').value=s.unit;rate={story:rs(s),art:ra(s)};paint();typed();$('ferr').textContent='';$('del').hidden=!id;$('del').textContent='Remove';
   if(!$('dlg').open)$('dlg').showModal();if(from)$('format').focus();
 }
 $('type').onchange=typed;$('title').oninput=$('format').oninput=$('world').oninput=typed;
@@ -401,7 +438,7 @@ function save(){
   if(shows.some(s=>s.id!==cur&&s.type===type&&s.title.toLowerCase()===t.toLowerCase())){$('ferr').textContent=`That title is already on this shelf as a ${TN[type].toLowerCase()}. Choose another type to add a different version.`;$('type').focus();return null}
   let g=groups.find(x=>x.name.toLowerCase()===gn.toLowerCase());
   const id=cur||nid(t),old=shows.find(s=>s.id===id),versions=TYPES.map(x=>x[0]).filter(k=>k!==type&&$('v-'+k).checked);
-  const data={short:'',...old,id,title:t,type,format:$('format').value.trim(),world:$('world').value.trim(),versions,alone:!versions.length&&$('v-alone').checked,first:$('first').value,status:$('status').value,ratingStory:rate.story,ratingArt:rate.art,weight:+$('weight').value||0,traits:picked(),about:$('about').value.trim(),review:$('review').value.trim(),service:$('service').value.trim(),finished:$('finished').value};
+  const data={short:'',...old,...formMark(),id,title:t,type,format:$('format').value.trim(),world:$('world').value.trim(),versions,alone:!versions.length&&$('v-alone').checked,first:$('first').value,status:$('status').value,ratingStory:rate.story,ratingArt:rate.art,weight:+$('weight').value||0,traits:picked(),about:$('about').value.trim(),review:$('review').value.trim(),service:$('service').value.trim(),finished:$('finished').value};
   if(old&&old.title!==t)data.short='';
   if(commit(d=>{if(gn&&gn!==NG&&!g){g={id:nid(gn),name:gn,note:''};d.groups.push(g)}data.group=g?.id||'';const i=d.titles.findIndex(s=>s.id===id);i<0?d.titles.push(data):d.titles[i]=data},'Saved '+t+'.'))return data;
   $('ferr').textContent="That didn't save. This browser is blocking storage or it's full.";return null}
@@ -448,12 +485,12 @@ const backup=all=>{const day=today();commitLib({...lib,shelves:lib.shelves.map(s
 $('bSave').onclick=()=>backup(false);$('bAll').onclick=()=>backup(true);
 // ---- Share
 const SITE='https://leducjjr.github.io/anime_and_manga_tracker/app.html';
-// Copies of the chosen shelves. Reviews and dates only go in when asked for, and a fresh list drops stars and progress too.
+// Copies of the chosen shelves, never with bookmarks. Reviews and dates only go in when asked for, and a fresh list drops stars and progress too.
 function sharePack(){
   const ids=[...document.querySelectorAll('#hList input:checked')].map(i=>i.value),fresh=document.querySelector('[name=hAs]:checked').value==='fresh',rev=!fresh&&$('hRev').checked,from=$('hFrom').value.trim();
   const shelves=lib.shelves.filter(s=>ids.includes(s.id)).map(s=>({...s,backedUp:'',name:from?s.name.slice(0,59-from.length-8)+` (from ${from})`:s.name,
-    titles:s.titles.map(t=>({...t,...(rev?{}:{review:'',finished:''}),...(fresh?{status:'next',ratingStory:0,ratingArt:0}:{})}))}));
-  return {app:KEY,version:2,shared:true,current:shelves[0]?.id,shelves}}
+    titles:s.titles.map(t=>({...t,place:0,part:0,...(rev?{}:{review:'',finished:''}),...(fresh?{status:'next',ratingStory:0,ratingArt:0}:{})}))}));
+  return {app:KEY,version:3,shared:true,current:shelves[0]?.id,shelves}}
 const paintShare=()=>{$('hRev').disabled=document.querySelector('[name=hAs]:checked').value==='fresh';$('hErr').textContent=$('hOErr').textContent=$('hSaved').textContent=''};
 $('dShare').addEventListener('change',paintShare);
 $('oShare').onclick=()=>{$('hList').innerHTML=lib.shelves.map(s=>`<label class="ck"><input type="checkbox" value="${esc(s.id)}"${s.id===S.id?' checked':''}><span>${esc(s.name)}<small>${s.titles.length} ${s.titles.length===1?'title':'titles'}</small></span></label>`).join('');
@@ -586,12 +623,12 @@ const SAMPLE=[['Tofu Shop Time Machine','film','Anime series','written','film','
 ['Gravity Club After School','game','Visual novel','','','next','family',1,0,0,'funny,family','Five students float for one hour a day and tell nobody.','',''],
 ['Two Umbrellas, One Bus Stop','written','Manga','film','written','done','romance',1,5,4,'funny,moving','They\'ve waited for the same bus for a year without speaking.','Slow in the best way.',''],
 ['Promise Me a Comet','film','Film','written','film','next','romance',2,0,0,'moving,magic','Childhood friends agree to meet when the comet returns.','','ToonHarbor']]
-.map(([title,type,format,v,first,status,group,weight,ratingStory,ratingArt,tr,about,review,service])=>({title,type,format,versions:v.split(','),alone:v==='none',first,status,group,weight,ratingStory,ratingArt,traits:tr.split(','),about,review,service,world:title.startsWith('Ramen Knight')?'Ramen Knight':''}));
+.map(([title,type,format,v,first,status,group,weight,ratingStory,ratingArt,tr,about,review,service])=>({title,type,format,versions:v.split(','),alone:v==='none',first,status,group,weight,ratingStory,ratingArt,traits:tr.split(','),about,review,service,world:title.startsWith('Ramen Knight')?'Ramen Knight':'',...({'Midnight Locker Nine':{place:5,part:1},'Team Seaweed!':{place:11}})[title]}));
 // ---- Start
 {let raw=null,bad=false,l=null;
   try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch{mem=true}
   if(raw)try{const d=JSON.parse(raw);l=clean(d);if(d.version===1){localStorage.setItem(KEY+'-v1',raw);store(l)}}catch{if(!l){bad=true;try{localStorage.setItem(KEY+'-damaged',raw)}catch{}}}
-  const s=starter();useLib(l||{app:KEY,version:2,current:s.id,shelves:[s]});draw();
+  const s=starter();useLib(l||{app:KEY,version:3,current:s.id,shelves:[s]});draw();
   if(bad)say('Your saved shelves couldn\'t be read, so a fresh one was started. Restore a backup if you have one.',1);
   else if(mem)say('This browser is blocking storage, so changes will be lost when you close the page. Save a backup before you go.',1);
   if(!l){const m=$('msg').className.includes('bad')?$('msg').textContent:'';welcome();$('nErr').textContent=m}
