@@ -126,6 +126,10 @@ def run(browser, width):
     saved = json.loads(f.read_text(encoding="utf-8"))
     check("backup holds everything", len(saved["shelves"]) == 1 and len(saved["shelves"][0]["titles"]) == 2 and saved["app"] == "story-and-art" and saved["version"] == 2)
 
+    check("the page says where shelves are saved", page.is_visible("#kept") and "only in this browser" in page.inner_text("#kept") and "erases them" in page.inner_text("#kept"))
+    check("the page shows the last backup", "Last backup of this shelf: 20" in page.inner_text("#keptLast"), page.inner_text("#keptLast"))
+    page.click("#oData"); check("saved-data window opens and fits", page.is_visible("#dData") and page.evaluate("dData.scrollWidth<=dData.clientWidth && dData.scrollTop===0"))
+    page.click("#dBackup"); check("it leads to backups", page.is_visible("#dBk") and not page.is_visible("#dData")); page.click("#dBk [data-close]")
     page.click("#rename"); page.fill("#renName", "Boat stories"); page.press("#renName", "Enter")
     check("rename is saved", shelf(page)["name"] == "Boat stories" and page.inner_text("#name") == "Boat stories" and page.title() == "Boat stories")
     page.click("#rename"); page.fill("#renName", "  "); page.press("#renName", "Enter")
@@ -201,6 +205,7 @@ def blocked(browser):
     page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}})")
     page.goto(APP); check("blocked storage is explained", "blocking storage" in page.inner_text("#nErr"))
     page.fill("#nFav", "Harbor of Paper Boats"); page.click("#nGo")
+    check("the page warns that nothing is being saved", "aren't being saved" in page.inner_text("#kept"))
     check("still usable without storage", page.locator("#chart button").count() == 1)
     ctx.close()
 

@@ -43,8 +43,12 @@ streams.
 
 ## Back up your shelf
 
-Clearing your browser data erases your shelves. **Back up** saves one shelf, or all of them, as a file that
-you can restore here or on another device. Restoring adds shelves; it never replaces the ones you have. The online and downloaded versions keep separate shelves; a backup moves between them.
+Your shelves are saved only in your browser, not in the page or on a server. Clearing the browser's cookies and site
+data erases them.
+
+**Back up** saves one shelf, or all of them, as a file that you can restore here or on another device. Restoring adds
+shelves; it never replaces the ones you have. The online and downloaded versions keep separate shelves; a backup moves
+between them.
 
 The file is plain JSON, described in [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md).
 

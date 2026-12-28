@@ -24,6 +24,7 @@ button{cursor:pointer}button:hover{border-color:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}.tools input{flex:1 1 200px}.tools #svc,.tools #fmt{flex:1 1 150px}.tools select{flex:0 1 190px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row .gap{flex:1}
 .note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--tint);border-radius:10px;padding:10px 14px;margin-top:18px}
+#kept{background:none;border:1px solid var(--edge);font-size:15px;justify-content:space-between}#kept p{flex:1 1 320px}
 .seg{display:flex}.seg button:first-child{border-radius:8px 0 0 8px}.seg button+button{margin-left:-1px;border-radius:0}.seg button:last-child{border-radius:0 8px 8px 0}
 .seg [aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:500}
 #msg{min-height:22px}
@@ -34,6 +35,7 @@ button{cursor:pointer}button:hover{border-color:var(--ink)}
 <form id="ren" hidden style="margin:0 0 6px"><div class="row"><input id="renName" maxlength="60" aria-label="Shelf name" style="width:auto;flex:1 1 240px"><button class="main">Save name</button><button type="button" id="renNo">Cancel</button></div></form>
 <p class="mute" id="count"></p></div><div class="row"><button type="button" id="oAi">Ask an AI</button><button type="button" id="oBk">Back up</button><button type="button" id="oSet">Customize</button><button class="main" id="add">Add a title</button></div></header>
 <p id="sample" class="note" hidden>You're looking at a sample with made-up titles. <button type="button" id="own">Start my own shelf</button></p>
+<div class="note" id="kept"><p><b id="keptWhere"></b> <span id="keptRisk"></span> <span id="keptLast"></span></p><button type="button" id="oData">Where your shelves are saved</button></div>
 <div class="tools">
 <input id="find" type="search" placeholder="Find a title" aria-label="Find a title">
 <input id="svc" type="search" list="svcs" placeholder="Any service" aria-label="Filter by where to find it" autocomplete="off">
@@ -125,10 +127,11 @@ dialog textarea,.stack input:not([type=checkbox],[type=radio]),.stack select{fon
 @media(max-width:560px){.er{flex-wrap:wrap}.er:has([data-f=note]){margin-bottom:16px}.er [data-f=note]{order:3;flex:1 1 100%}}
 .dg{border:1px solid var(--line)!important;border-radius:10px;padding:12px!important;margin-bottom:10px!important}.dg select{margin-top:6px}
 #dSet,#dAi{width:min(680px,calc(100vw - 24px))}#prompt{font:13px/1.45 ui-monospace,Consolas,monospace!important}
+.stack ul{margin:0;padding-left:22px;display:grid;gap:6px}
 dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);font-weight:500}
 </style>
 <dialog id="dNew" aria-labelledby="hNew"><h2 id="hNew"></h2><div class="stack">
-<p id="nIntro">A shelf for the stories you love, whether you watch, read or play them, with separate stars for story and artwork. It's saved in this browser, on this device. Nothing is sent anywhere.</p>
+<p id="nIntro">A shelf for the stories you love, whether you watch, read or play them, with separate stars for story and artwork. It's saved only in this browser, on this device, and nothing is sent anywhere. Clearing your browser's site data erases it, so save a backup now and then.</p>
 <label>What should this shelf be called?<input id="nName" maxlength="60" placeholder="My stories"></label>
 <label>What goes on it? (optional)<input id="nAbout" maxlength="200" placeholder="For example: space operas, or medical dramas"></label>
 <label>Name a few favorites, one per line (optional)<textarea id="nFav" rows="4" placeholder="Type the titles you'd tell a friend about"></textarea></label>
@@ -137,10 +140,19 @@ dialog summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);f
 <div class="row"><button type="button" class="main" id="nGo">Start this shelf</button><button type="button" id="nSample">Look at a sample</button><button type="button" id="nRes">Restore a backup</button><button type="button" id="nNo" data-close>Cancel</button></div>
 <p class="err" id="nErr" aria-live="polite"></p></div></dialog>
 <dialog id="dBk" aria-labelledby="hBk"><h2 id="hBk">Back up</h2><div class="stack">
-<p>Your shelves live in this browser. Clearing your browser data would erase them, so save a copy now and then. A backup also moves a shelf to another device. Restoring one adds it beside the shelves you have.</p>
+<p>Your shelves live in this browser. Clearing your browser's site data erases them, so save a copy now and then. A backup also moves a shelf to another device. Restoring one adds it beside the shelves you have.</p>
 <p class="mute" id="last"></p>
 <div class="row"><button type="button" class="main" id="bSave">Save this shelf</button><button type="button" id="bAll"></button><button type="button" id="bRes">Restore from a file</button><span class="gap"></span><button type="button" data-close>Close</button></div>
 <p class="err" id="bErr" aria-live="polite"></p></div></dialog>
+<dialog id="dData" aria-labelledby="hData"><h2 id="hData" tabindex="-1" autofocus style="outline:0">Where your shelves are saved</h2><div class="stack">
+<p>Your shelves are saved <b>only in this browser, on this device</b>. They aren't in the web page itself, and nothing is sent to a server, so nobody can recover them for you.</p>
+<h3>What erases them</h3>
+<ul><li>Clearing this browser's <b>cookies and site data</b>, or all of its browsing data. Clearing only cached files usually doesn't, but save a backup first to be safe.</li><li>Closing a private window you used them in.</li><li>Resetting or removing the browser. Some browsers, such as Safari, may also clear them if you don't visit for a while.</li></ul>
+<h3>What keeps separate shelves</h3>
+<ul><li>Every other browser and device. They don't sync.</li><li>The website and a downloaded copy, even in the same browser. A downloaded copy may also start empty if you move or rename its file.</li></ul>
+<h3>How to keep them safe</h3>
+<p>Save a backup after any big change. It's a small file you can keep anywhere and restore in any browser. Sharing the app doesn't share your shelves, but a backup file does contain them, reviews included.</p>
+<div class="row"><button type="button" class="main" id="dBackup">Back up or restore</button><span class="gap"></span><button type="button" data-close>Close</button></div></div></dialog>
 <input type="file" id="file" accept=".json,application/json" aria-label="Choose a backup file" hidden>
 <dialog id="dAi" aria-labelledby="hAi"><h2 id="hAi">Ask an AI</h2><div class="stack">
 <p>Works with any AI chat. You copy a message to it, then paste its answer back. Nothing changes until you approve it.</p>
@@ -241,7 +253,12 @@ const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').repla
 const chip=s=>{
   const extra=s.status==='done'?[['Story',rs(s)],['Art',ra(s)]].filter(x=>x[1]).map(([n,v])=>`<b aria-label="${n}: ${v} of 5 stars">${n} ★${v}</b>`).join(''):(s.service?`<small>${esc(s.service)}</small>`:'');
   return `<button class="chip ${s.status==='done'?'':'next'} ${s.status==='now'?'now':''}" data-id="${esc(s.id)}"${unk(s)?` title="${esc(UQ)}"`:''}>${icon(s.type,TN[s.type],'own')}${esc(s.title)}${others(s).map(k=>icon(k,'Also a '+TN[k].toLowerCase())).join('')}${unk(s)?`<span class="q" role="img" aria-label="${esc(UQ)}">?</span>`:''}${s.format?`<small>${esc(s.format)}</small>`:''}${extra}</button>`};
+function drawKept(){
+  $('keptWhere').textContent=mem?'Your shelves aren\'t being saved.':'Your shelves are saved only in this browser.';
+  $('keptRisk').textContent=mem?'This browser is blocking storage, so they\'ll be gone when you close the page.':'Clearing its cookies and site data erases them.';
+  $('keptLast').textContent=S.sample?'':S.backedUp?`Last backup of this shelf: ${S.backedUp}.`:'You haven\'t backed up this shelf yet.'}
 function draw(){
+  drawKept();
   const foc=document.activeElement?.dataset?.id,q=$('find').value.trim().toLowerCase(),sv=$('svc').value.trim().toLowerCase(),fv=$('fmt').value.trim().toLowerCase(),vv=$('ver').value;
   const names=[...new Set(shows.map(s=>s.service).filter(Boolean))].sort();
   $('svcs').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
@@ -389,6 +406,7 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const first
     if(!commitLib({...c,shelves:[...keep,...c.shelves]},`Restored ${k===1?c.shelves[0].name:k+' shelves'}, with ${n} ${n===1?'title':'titles'}.`,!first))throw Error('That didn\'t save. This browser is blocking storage or it\'s full.');
     $('dNew').close();$('dBk').close()}catch(x){err.textContent=x.message}};
 $('oBk').onclick=()=>{$('bErr').textContent='';$('last').textContent=S.backedUp?`Last backup of ${S.name}: ${S.backedUp}`:`You haven't backed up ${S.name} yet.`;$('bAll').hidden=lib.shelves.length<2;$('bAll').textContent=`Save all ${lib.shelves.length} shelves`;$('dBk').showModal()};
+$('oData').onclick=()=>$('dData').showModal();$('dBackup').onclick=()=>{$('dData').close();$('oBk').click()};
 const backup=all=>{const day=today();commitLib({...lib,shelves:lib.shelves.map(s=>all||s.id===S.id?{...s,backedUp:day}:s)},'Backup saved. Look for it in your downloads.');
   const out=all?lib:{...lib,shelves:[S]},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download=`story-and-art-backup-${all?'all-shelves':slug(S.name)}-${day}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('dBk').close()};
 $('bSave').onclick=()=>backup(false);$('bAll').onclick=()=>backup(true);
