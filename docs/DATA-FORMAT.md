@@ -5,7 +5,7 @@ The app ignores anything it doesn't recognize.
 
 | Field | Meaning |
 |---|---|
-| `app`, `version` | Always `"story-and-art"` and `3` |
+| `app`, `version` | Always `"story-and-art"` and `4` |
 | `current` | Id of the open shelf |
 | `shelves` | List of shelves, below |
 
@@ -39,7 +39,7 @@ Ids start with a letter and use only lowercase letters, digits and hyphens.
 | `status` | `next` (to try), `now` (in progress), `done` |
 | `group` | A group id, or empty |
 | `weight` | `1` light, `2` medium, `3` heavy, `0` not set |
-| `ratingStory`, `ratingArt` | `1` to `5`, `0` for not rated |
+| `ratingStory`, `ratingArt`, `ratingSound` | `1` to `5`, `0` for not rated. Sound is for anything you can hear, so not for books |
 | `traits` | List of circle ids |
 | `about`, `review`, `service` | Text |
 | `finished` | `YYYY-MM-DD` or empty |
@@ -51,6 +51,10 @@ Ids start with a letter and use only lowercase letters, digits and hyphens.
 
 **Share** writes the same format plus `"shared": true`. Bookmarks are always left out. Reviews and finish dates are empty unless the owner included
 them. A fresh list also has no stars, and every status is `next`.
+
+## Version 3
+
+The same as version 4, without `ratingSound`.
 
 ## Version 2
 

@@ -7,6 +7,7 @@ User-visible changes. Newest first.
 - **More than anime and manga.** Titles are now a *film or show*, a *written work* or a *game*, with a format you
   choose, such as Manga, Novel or Role-playing game. Existing shelves are converted, and a copy of the old data is kept.
 - **Several shelves**, each with its own name, groups and circles. **Rename** is beside the shelf's name.
+- **Music and sound stars** for films, shows, games and audiobooks. *Musical* and *Concert* are now suggested formats.
 - **Bookmarks** remember your chapter, episode, page, minute, hour or level, and show what's next. One tap moves you on.
 - **Compare versions** of a story, link titles in the same **story world**, and note where it started.
 - **Share** packs the shelves you choose into a file for friends. Reviews are left out unless you include them.

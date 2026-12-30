@@ -79,6 +79,25 @@ def run(browser, width):
         page.click("#del"); page.click("#del")
     check("remove needs two presses", len(shelf(page)["titles"]) == 2)
 
+    # music and sound
+    page.click("#chart button:has-text('Harbor')")
+    check("no sound stars for a book", page.is_hidden("#soundF"))
+    page.fill("#format", "Audiobook"); check("sound stars for an audiobook", page.is_visible("#soundF")); page.click("#cancel")
+    page.click("#add"); page.fill("#title", "Kettle Song"); page.select_option("#type", "film"); page.fill("#format", "Musical")
+    check("a musical has sound stars and counts minutes", page.is_visible("#soundF") and page.input_value("#unit") == "minute")
+    page.click("#s-sound4"); page.click("#save")
+    k = title(page, "Kettle Song")
+    check("sound stars are saved", k["ratingSound"] == 4 and k["status"] == "done" and k["ratingArt"] == 0, k)
+    check("and shown on the chart", "Sound ★4" in page.inner_text("#chart"))
+    page.click("#vList"); page.click('#heads [data-s="sound"]')
+    check("the list sorts by sound", page.inner_text("#list tbody tr:first-child button") == "Kettle Song" and page.evaluate("heads.children.length===document.querySelector('#list tbody tr').children.length") and fits())
+    page.click("#vChart"); page.click("#add"); page.fill("#title", "Kettle Song"); page.select_option("#type", "game")
+    check("versions compare sound", "Sound" in page.inner_text("#cmp") and "★4" in page.inner_text("#cmp") and page.evaluate("cmp.scrollWidth<=cmp.clientWidth"), page.inner_text("#cmp"))
+    page.click("#cancel"); page.click("#oAi"); check("AI is told about sound stars", '"soundStars":4' in page.input_value("#prompt")); page.click("#dAi [data-close]")
+    page.click("#chart button:has-text('Kettle')"); page.select_option("#type", "written"); page.fill("#format", "Novel"); page.click("#save")
+    check("sound stars go when there's nothing to hear", title(page, "Kettle Song")["ratingSound"] == 0)
+    page.click("#chart button:has-text('Kettle')"); page.click("#del"); page.click("#del")
+
     # bookmarks
     page.click("#chart button:has-text('Harbor')")
     check("books count pages", page.input_value("#unit") == "page")
@@ -137,7 +156,7 @@ def run(browser, width):
     check("a bad answer is explained", "right format" in page.inner_text("#aErr"))
     answer = {"changes": [
         {"title": "Harbor of Paper Boats", "type": "written", "weight": "heavy", "storyStars": 1, "ratingStory": 1, "review": "hacked", "status": "next", "circles": ["Tugs at the heart", "Not a circle"]},
-        {"title": "The Quiet Kiln", "type": "game", "format": "Puzzle game", "alsoAs": ["written", "nonsense"], "storyWorld": "Kiln", "group": "Slow days", "weight": "light", "summary": "<b>x</b> pots", "ratingArt": 5, "review": "fake", "reason": "Like Harbor"},
+        {"title": "The Quiet Kiln", "type": "game", "format": "Puzzle game", "alsoAs": ["written", "nonsense"], "storyWorld": "Kiln", "group": "Slow days", "weight": "light", "summary": "<b>x</b> pots", "ratingArt": 5, "ratingSound": 5, "review": "fake", "reason": "Like Harbor"},
         {"title": "Unwanted Title", "type": "film"}]}
     page.fill("#aIn", "Here you go!\n```json\n" + json.dumps(answer) + "\n```\nEnjoy"); page.click("#aCheck")
     check("each change is listed", page.locator("#aList input").count() == 3)
@@ -148,7 +167,7 @@ def run(browser, width):
     h, k = title(page, "Harbor of Paper Boats"), title(page, "The Quiet Kiln")
     check("AI can't touch stars, reviews or status", h["ratingStory"] == 5 and h["review"] == "PRIVATE-REVIEW" and h["status"] == "done", h)
     check("AI details applied", h["weight"] == 3 and h["traits"] == ["moving"], h)
-    check("new title added without stars or review", k and k["ratingArt"] == 0 and k["review"] == "" and k["status"] == "next", k)
+    check("new title added without stars or review", k and k["ratingArt"] == 0 and k["ratingSound"] == 0 and k["review"] == "" and k["status"] == "next", k)
     check("AI type, format and versions kept", k["type"] == "game" and k["format"] == "Puzzle game" and k["versions"] == ["written"] and k["world"] == "Kiln", k)
     check("unticked title left out", title(page, "Unwanted Title") is None)
     page.click("#undo")
@@ -159,7 +178,7 @@ def run(browser, width):
         page.click("#bSave")
     f = pathlib.Path(tempfile.mkdtemp()) / "backup.json"; d.value.save_as(f)
     saved = json.loads(f.read_text(encoding="utf-8"))
-    check("backup holds everything", len(saved["shelves"]) == 1 and len(saved["shelves"][0]["titles"]) == 2 and saved["app"] == "story-and-art" and saved["version"] == 3)
+    check("backup holds everything", len(saved["shelves"]) == 1 and len(saved["shelves"][0]["titles"]) == 2 and saved["app"] == "story-and-art" and saved["version"] == 4)
 
     check("the page says where shelves are saved", page.is_visible("#kept") and "only in this browser" in page.inner_text("#kept") and "erases them" in page.inner_text("#kept"))
     check("the page shows the last backup", "Last backup of this shelf: 20" in page.inner_text("#keptLast"), page.inner_text("#keptLast"))
@@ -186,7 +205,7 @@ def run(browser, width):
     check("reviews are included when asked", [t["review"] for t in got["shelves"][0]["titles"]] == [t["review"] for t in mine["titles"]])
     check("the sender's name is added", got["shelves"][0]["name"] == mine["name"] + " (from Robin)")
     page.check("[name=hAs][value=fresh]"); out, got = share()
-    check("a fresh list has no stars, reviews or progress", page.is_disabled("#hRev") and all(t["status"] == "next" and not (t["review"] or t["finished"] or t["ratingStory"] or t["ratingArt"]) for t in got["shelves"][0]["titles"]))
+    check("a fresh list has no stars, reviews or progress", page.is_disabled("#hRev") and all(t["status"] == "next" and not (t["review"] or t["finished"] or t["ratingStory"] or t["ratingArt"] or t["ratingSound"]) for t in got["shelves"][0]["titles"]))
     check("sharing changes nothing here", library(page) == before)
     page.uncheck("#hList input"); page.click("#hSave"); check("sharing no shelves is refused", "at least one" in page.inner_text("#hErr"))
     page.set_input_files("#file", __file__); page.wait_for_timeout(150)

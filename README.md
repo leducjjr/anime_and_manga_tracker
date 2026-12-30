@@ -1,7 +1,7 @@
 # Story & Art
 
-**A private shelf for the stories you love, whether you watch, read or play them.** Rate the story and the artwork
-separately, compare versions of the same story, and find what to try next, with help from any AI if you want it.
+**A private shelf for the stories you love, whether you watch, read or play them.** Rate the story, the
+artwork and the sound separately, compare versions of the same story, and find what to try next, with help from any AI if you want it.
 
 **[Open the app](https://leducjjr.github.io/anime_and_manga_tracker/app.html)** ·
 [Website](https://leducjjr.github.io/anime_and_manga_tracker/)
@@ -15,7 +15,7 @@ separately, compare versions of the same story, and find what to try next, with 
 - **Bookmarks.** Keep your place by chapter, episode, page, minute, hour or level, and move on with one tap.
 - **Chart, List and Venn views.** Groups you name yourself, a list that sorts by any column, and Venn diagrams
   that show, for example, what's funny *and* moving but has no big fights.
-- **Separate stars for story and artwork**, plus reviews, weight (light to heavy), and where to find it.
+- **Separate stars for story, artwork, and music and sound**, plus reviews, weight (light to heavy), and where to find it.
 - **Your own groups, circles and diagrams.** Press **Customize**.
 - **Share with friends.** Pack the shelves you choose into a file they can open beside their own.
 - **Any AI, or none.** The app writes a message for you to paste into any AI chat, and you approve each change it
